@@ -33,6 +33,7 @@
 #include "localplayer.h"
 #include "luavaluecasts_client.h"
 #include "map.h"
+#include "lightmapmanager.h"
 #include "minimap.h"
 #include "satellitemap.h"
 #include "missile.h"
@@ -153,6 +154,11 @@ void Client::registerLuaFunctions()
 
     g_lua.registerSingletonClass("g_map");
     g_lua.bindSingletonFunction("g_map", "isLookPossible", &Map::isLookPossible, &g_map);
+    // light maps (companion normal + emissive atlases)
+    g_lua.bindSingletonFunction("g_map", "setLightMapsEnabled", &LightMapManager::setEnabled, &g_lightMaps);
+    g_lua.bindSingletonFunction("g_map", "isLightMapsEnabled", &LightMapManager::isEnabled, &g_lightMaps);
+    g_lua.bindSingletonFunction("g_map", "isLightMapsLoaded", &LightMapManager::isLoaded, &g_lightMaps);
+    g_lua.bindSingletonFunction("g_map", "loadLightMaps", &LightMapManager::loadDefault, &g_lightMaps);
     g_lua.bindSingletonFunction("g_map", "addThing", &Map::addThing, &g_map);
     g_lua.bindSingletonFunction("g_map", "addStaticText", &Map::addStaticText, &g_map);
     g_lua.bindSingletonFunction("g_map", "addAnimatedText", &Map::addAnimatedText, &g_map);

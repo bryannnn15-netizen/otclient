@@ -25,6 +25,7 @@
 #include "framework/graphics/coordsbuffer.h"
 #include "framework/luaengine/luaobject.h"
 #include "staticdata.h"
+#include "lightmapmanager.h"
 #include <atomic>
 #include <framework/graphics/declarations.h>
 
@@ -47,6 +48,11 @@ public:
     }
 
     bool isDark() const { return m_isDark; }
+
+    // light-map support
+    std::vector<LightMapLight> getLightSources() const;
+    const Color& getGlobalLightColor() const { return m_globalLightColor; }
+    uint16_t getTileSize() const { return m_tileSize; }
     bool isEnabled() const;
     void setEnabled(const bool v);
     void clear() {

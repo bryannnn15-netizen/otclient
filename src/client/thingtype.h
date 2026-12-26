@@ -183,6 +183,9 @@ public:
     void unload() {
         for (auto& data : m_textureData) {
             data.source = nullptr;
+            data.normalSource = nullptr;
+            data.fxSource = nullptr;
+            data.lightMapBuilt = false;
         }
     }
 
@@ -199,6 +202,8 @@ public:
 
     std::string getName() { return m_name; }
     std::string getDescription() { return m_description; }
+
+friend class LightMapManager;
 
 private:
     static ThingFlagAttr thingAttrToThingFlagAttr(ThingAttr attr);
@@ -217,6 +222,10 @@ private:
 
         TexturePtr source;
         std::vector<Pos> pos;
+        // companion light-map textures (same layout as source), built lazily
+        TexturePtr normalSource;
+        TexturePtr fxSource;
+        bool lightMapBuilt{ false };
     };
 
     uint32_t getSpriteIndex(int w, int h, int l, int x, int y, int z, int a) const;

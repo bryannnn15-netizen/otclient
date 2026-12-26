@@ -25,6 +25,7 @@
 #include "framework/graphics/declarations.h"
 #include "gameconfig.h"
 #include "lightview.h"
+#include "lightmapmanager.h"
 #include "map.h"
 #include "mapview.h"
 #include "framework/ui/uimanager.h"
@@ -56,6 +57,7 @@ UIMap::~UIMap()
 void UIMap::draw(const DrawPoolType drawPane) {
     if (drawPane == DrawPoolType::MAP) {
         g_drawPool.preDraw(drawPane, [this] {
+            g_lightMaps.beginMapFrame();
             m_mapView->drawFloor(isHovered() || g_ui.isMouseGrabbed());
         }, [this] {
             m_mapView->registerEvents();
@@ -67,6 +69,7 @@ void UIMap::draw(const DrawPoolType drawPane) {
         g_drawPool.preDraw(drawPane, [this] {
             m_mapView->m_lightView->clear();
             m_mapView->drawLights();
+            g_lightMaps.endLightFrame(m_mapView->m_lightView.get());
             m_mapView->m_lightView->draw(m_mapView->m_posInfo.rect, m_mapView->m_posInfo.srcRect);
         });
     } else if (drawPane == DrawPoolType::CREATURE_INFORMATION) {

@@ -21,6 +21,7 @@
  */
 
 #include "lightview.h"
+#include "lightmapmanager.h"
 
 #include "gameconfig.h"
 #include "framework/core/eventdispatcher.h"
@@ -91,6 +92,15 @@ void LightView::resetShade(const Point& pos)
     m_lightData.tiles[index] = m_lightData.lights.size();
 }
 
+std::vector<LightMapLight> LightView::getLightSources() const
+{
+    std::vector<LightMapLight> out;
+    out.reserve(m_lightData.lights.size());
+    for (const auto& l : m_lightData.lights)
+        out.push_back(LightMapLight{ l.pos, l.intensity, l.color });
+    return out;
+}
+
 void LightView::draw(const Rect& dest, const Rect& src)
 {
     m_pool->getHashController().put(src.hash());
@@ -112,6 +122,12 @@ void LightView::draw(const Rect& dest, const Rect& src)
         }
 
         updateCoords(dest, src);
+
+        if (g_lightMaps.isFrameActive() && g_lightMaps.renderCompanions()) {
+            // normal-mapped lighting + emissive glow, drawn over the map in place of the flat multiply
+            g_lightMaps.drawLit(m_dest, m_src, g_drawPool.get(DrawPoolType::MAP)->getFrameBuffer());
+            return;
+        }
 
         g_painter->setCompositionMode(CompositionMode::MULTIPLY);
         g_painter->resetTransformMatrix();
