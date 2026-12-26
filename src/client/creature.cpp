@@ -22,6 +22,9 @@
 
 #include "creature.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include "animator.h"
 #include "attachedeffect.h"
 #include "client/const.h"
@@ -380,6 +383,31 @@ void Creature::internalDraw(Point dest, const Color& color)
     };*/
 
     Point originalDest = dest;
+
+    // Oversized boss centering: shift only the outfit sprite so the boss body sits
+    // centered on its 32x32 anchor tile (target square and name/HP bar stay put).
+    // Goblin Bandito (walk 574, attack 575): same +39 px for both outfits, so the
+    // swing does not jump.
+    // Knight bosses, full size, per direction (North, East, South, West):
+    //   Spear Knight 352/355, Winged Knight 353/356, Horned Knight 354/357.
+    if (m_outfit.isCreature()) {
+        const int bossLook = m_outfit.getId();
+        int shiftX = 0;
+        if (bossLook == 574 || bossLook == 575) {
+            shiftX = 39;
+        } else if (bossLook >= 352 && bossLook <= 357) {
+            static constexpr int knightShift[3][4] = {
+                { 32, 55, 32, 10 }, // Spear Knight
+                { 30, 37, 26, 28 }, // Winged Knight
+                { 27, 37, 28, 28 }, // Horned Knight
+            };
+            const int dir = std::clamp<int>(m_numPatternX, 0, 3);
+            shiftX = knightShift[(bossLook - 352) % 3][dir];
+        }
+        if (shiftX != 0) {
+            dest.x += static_cast<int>(std::round(shiftX * g_drawPool.getScaleFactor()));
+        }
+    }
 
     if (!m_jumpOffset.isNull()) {
         const auto& jumpOffset = m_jumpOffset * g_drawPool.getScaleFactor();
