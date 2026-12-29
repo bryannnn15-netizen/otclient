@@ -186,7 +186,6 @@ void MapView::drawFloor(const bool updateHover)
                     }
 
                     tile->draw(m_posInfo, transformPositionTo2D(tile->getPosition()), tileFlags);
-                    tile->redrawOverflowThings(m_posInfo, transformPositionTo2D(tile->getPosition()), tileFlags);
 
                     if (alwaysTransparent)
                         g_drawPool.resetOpacity();
@@ -205,7 +204,6 @@ void MapView::drawFloor(const bool updateHover)
                 }
 
                 tile->draw(m_posInfo, transformPositionTo2D(tile->getPosition()), tileFlags);
-                tile->redrawOverflowThings(m_posInfo, transformPositionTo2D(tile->getPosition()), tileFlags);
 
                 if (alwaysTransparent)
                     g_drawPool.resetOpacity();

@@ -188,6 +188,10 @@ void Tile::draw(const MapPosInfo& mapRect, const Point& dest, const int flags, L
         }
     }
 
+    // Repaint oversized sprites from already-drawn anchors over this tile's ground,
+    // borders and items, but under this tile's own creatures and top items.
+    redrawOverflowThings(mapRect, dest, flags);
+
     drawCreature(mapRect, dest, flags, false, drawElevation);
     drawTop(dest, flags, false, drawElevation);
     drawAttachedEffect(dest, dest, lightView, true);
@@ -201,12 +205,31 @@ void Tile::redrawOverflowThings(const MapPosInfo& mapRect, const Point& dest, co
 
     const float scale = g_drawPool.getScaleFactor();
     const int tilePx = static_cast<int>(g_gameConfig.getSpriteSize() * scale);
-    const Rect tileRect(dest, Size(tilePx, tilePx));
 
-    // Sprites extend north and west from their anchor tile. Outfit centering can also
-    // push a sprite east. Search already-drawn tiles to the south and east.
+    // Multi-tile walls and items on this anchor paint north and west of the tile.
+    // Those pixels can land on tiles that were drawn before the creature, so the
+    // redraw clip has to cover that span and not only this anchor tile.
+    int extendW = 0;
+    int extendH = 0;
+    for (const auto& thing : m_things) {
+        if (thing->isCreature())
+            continue;
+        extendW = std::max(extendW, thing->getWidth() - 1);
+        extendH = std::max(extendH, thing->getHeight() - 1);
+    }
+    const Rect coverRect(
+        dest - Point(extendW, extendH) * tilePx,
+        Size((extendW + 1) * tilePx, (extendH + 1) * tilePx)
+    );
+
+    // Tiles are drawn by diagonal, south-west to north-east inside one diagonal.
+    // An already-drawn anchor can therefore sit west of this tile. The generation
+    // check drops anchors that have not been drawn yet. A tile directly north of a
+    // creature is drawn first, so that case does not need a redraw: the creature
+    // is painted later and already covers that wall.
     constexpr int kSearch = 8;
-    for (int dx = 0; dx <= kSearch; ++dx) {
+    const auto oldClipRect = g_drawPool.getClipRect();
+    for (int dx = -kSearch; dx <= kSearch; ++dx) {
         for (int dy = 0; dy <= kSearch; ++dy) {
             if (dx == 0 && dy == 0)
                 continue;
@@ -223,11 +246,13 @@ void Tile::redrawOverflowThings(const MapPosInfo& mapRect, const Point& dest, co
             auto redrawThing = [&](const ThingPtr& thing, const Point& thingDest) {
                 if (!thingCanOverflowTile(thing))
                     return;
-                if (!rectsOverlap(thingSpriteRect(thing, thingDest), tileRect))
+                if (!rectsOverlap(thingSpriteRect(thing, thingDest), coverRect))
                     return;
 
                 g_drawPool.setDrawOrder(DrawOrder::THIRD);
+                g_drawPool.setClipRect(coverRect);
                 thing->draw(thingDest, true);
+                g_drawPool.setClipRect(oldClipRect);
                 g_drawPool.resetDrawOrder();
 
                 if (thing->isLyingCorpse() && other->m_tilesRedraw) {
