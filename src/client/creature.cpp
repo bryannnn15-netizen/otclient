@@ -581,6 +581,10 @@ void Creature::internalDraw(Point dest, const Color& color)
             const auto& datType = getThingType();
             const bool useFramebuffer = !replaceColorShader && hasShader() && g_shaders.getShaderById(m_shaderId)->useFramebuffer();
 
+            // 8-facing outfits (patternX == 8): xPattern 4..7 hold NE, SE, SW, NW.
+            // Every other outfit keeps the classic 4-facing fallback in m_numPatternX.
+            const int outfitPatternX = getOutfitPatternX(datType);
+
             const auto& drawCreature = [&](const Point& dest) {
                 // yPattern => creature addon
                 for (int yPattern = 0; yPattern < getNumPatternY(); ++yPattern) {
@@ -592,14 +596,14 @@ void Creature::internalDraw(Point dest, const Color& color)
                         g_drawPool.setShaderProgram(g_shaders.getShaderById(m_shaderId), true/*, shaderAction*/);
                     }
 
-                    datType->draw(dest, 0, m_numPatternX, yPattern, m_numPatternZ, animationPhase, color);
+                    datType->draw(dest, 0, outfitPatternX, yPattern, m_numPatternZ, animationPhase, color);
 
                     if (m_drawOutfitColor && !replaceColorShader && getLayers() > 1) {
                         g_drawPool.setCompositionMode(CompositionMode::MULTIPLY);
-                        datType->draw(dest, SpriteMaskYellow, m_numPatternX, yPattern, m_numPatternZ, animationPhase, m_outfit.getHeadColor());
-                        datType->draw(dest, SpriteMaskRed, m_numPatternX, yPattern, m_numPatternZ, animationPhase, m_outfit.getBodyColor());
-                        datType->draw(dest, SpriteMaskGreen, m_numPatternX, yPattern, m_numPatternZ, animationPhase, m_outfit.getLegsColor());
-                        datType->draw(dest, SpriteMaskBlue, m_numPatternX, yPattern, m_numPatternZ, animationPhase, m_outfit.getFeetColor());
+                        datType->draw(dest, SpriteMaskYellow, outfitPatternX, yPattern, m_numPatternZ, animationPhase, m_outfit.getHeadColor());
+                        datType->draw(dest, SpriteMaskRed, outfitPatternX, yPattern, m_numPatternZ, animationPhase, m_outfit.getBodyColor());
+                        datType->draw(dest, SpriteMaskGreen, outfitPatternX, yPattern, m_numPatternZ, animationPhase, m_outfit.getLegsColor());
+                        datType->draw(dest, SpriteMaskBlue, outfitPatternX, yPattern, m_numPatternZ, animationPhase, m_outfit.getFeetColor());
                         g_drawPool.resetCompositionMode();
                     }
                 }
@@ -1051,6 +1055,16 @@ void Creature::setHealthPercent(const uint8_t healthPercent)
 
     if (isDead())
         onDeath();
+}
+
+int Creature::getOutfitPatternX(ThingType* datType) const
+{
+    // Otc::Direction already orders the diagonals NorthEast=4, SouthEast=5,
+    // SouthWest=6, NorthWest=7, so the direction value is the xPattern.
+    if (datType && datType->getNumPatternX() >= 8
+        && m_direction >= Otc::NorthEast && m_direction <= Otc::NorthWest)
+        return static_cast<int>(m_direction);
+    return m_numPatternX;
 }
 
 void Creature::setDirection(const Otc::Direction direction)
