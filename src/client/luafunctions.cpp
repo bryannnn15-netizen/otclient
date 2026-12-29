@@ -159,6 +159,7 @@ void Client::registerLuaFunctions()
     g_lua.bindSingletonFunction("g_map", "isLightMapsEnabled", &LightMapManager::isEnabled, &g_lightMaps);
     g_lua.bindSingletonFunction("g_map", "isLightMapsLoaded", &LightMapManager::isLoaded, &g_lightMaps);
     g_lua.bindSingletonFunction("g_map", "loadLightMaps", &LightMapManager::loadDefault, &g_lightMaps);
+    g_lua.bindSingletonFunction("g_map", "setDrawOnTopLooktypes", &Map::setDrawOnTopLooktypes, &g_map);
     g_lua.bindSingletonFunction("g_map", "addThing", &Map::addThing, &g_map);
     g_lua.bindSingletonFunction("g_map", "addStaticText", &Map::addStaticText, &g_map);
     g_lua.bindSingletonFunction("g_map", "addAnimatedText", &Map::addAnimatedText, &g_map);

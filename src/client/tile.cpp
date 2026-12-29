@@ -47,6 +47,11 @@ void beginTileDrawGeneration()
     ++g_tileDrawGeneration;
 }
 
+uint32_t currentTileDrawGeneration()
+{
+    return g_tileDrawGeneration;
+}
+
 Tile::Tile(const Position& position) : m_position(position) {}
 
 void updateElevation(const ThingPtr& thing, uint8_t& drawElevation) {
@@ -155,7 +160,8 @@ void Tile::draw(const MapPosInfo& mapRect, const Point& dest, const int flags, L
                 if (flags == Otc::DrawLights)
                     creature->drawLight(cDest, lightView);
                 else {
-                    creature->draw(cDest, flags & Otc::DrawThings);
+                    if (flags == Otc::DrawLights || !g_map.creatureDrawsOnTop(creature))
+                        creature->draw(cDest, flags & Otc::DrawThings);
                     creature->drawInformation(mapRect, cDest + creature->getDrawElevation() * g_drawPool.getScaleFactor(), flags);
                 }
             }
@@ -248,6 +254,8 @@ void Tile::redrawOverflowThings(const MapPosInfo& mapRect, const Point& dest, co
             auto redrawThing = [&](const ThingPtr& thing, const Point& thingDest) {
                 if (!thingCanOverflowTile(thing))
                     return;
+                if (thing->isCreature() && g_map.creatureDrawsOnTop(thing->static_self_cast<Creature>()))
+                    return;
                 if (!rectsOverlap(thingSpriteRect(thing, thingDest), coverRect))
                     return;
 
@@ -323,8 +331,10 @@ void Tile::drawCreature(const MapPosInfo& mapRect, const Point& dest, const int 
                 localPlayerDrawed = true;
             }
 
-            drawThing(thing, dest, flags, drawElevation, lightView);
-            static_cast<Creature*>(thing.get())->drawInformation(mapRect, dest, flags);
+            const auto creature = thing->static_self_cast<Creature>();
+            if (flags == Otc::DrawLights || !g_map.creatureDrawsOnTop(creature))
+                drawThing(thing, dest, flags, drawElevation, lightView);
+            creature->drawInformation(mapRect, dest, flags);
         }
     }
 
@@ -343,7 +353,8 @@ void Tile::drawCreature(const MapPosInfo& mapRect, const Point& dest, const int 
         if (flags == Otc::DrawLights)
             creature->drawLight(cDest, lightView);
         else {
-            creature->draw(cDest, flags & Otc::DrawThings);
+            if (flags == Otc::DrawLights || !g_map.creatureDrawsOnTop(creature))
+                creature->draw(cDest, flags & Otc::DrawThings);
             creature->drawInformation(mapRect, cDest + creature->getDrawElevation() * g_drawPool.getScaleFactor(), flags);
         }
     }
@@ -351,7 +362,8 @@ void Tile::drawCreature(const MapPosInfo& mapRect, const Point& dest, const int 
 
     // draw the local character if he is on a virtual tile, that is, his visual position is not the same as the server.
     if (!localPlayerDrawed && g_game.getLocalPlayer() && !g_game.getLocalPlayer()->isWalking() && g_game.getLocalPlayer()->getPosition() == m_position) {
-        drawThing(g_game.getLocalPlayer(), dest, flags, drawElevation, lightView);
+        if (flags == Otc::DrawLights || !g_map.creatureDrawsOnTop(g_game.getLocalPlayer()))
+            drawThing(g_game.getLocalPlayer(), dest, flags, drawElevation, lightView);
     }
 }
 

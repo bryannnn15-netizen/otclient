@@ -26,6 +26,9 @@
 #include "framework/core/inputevent.h"
 #include "framework/ui/declarations.h"
 
+#include <unordered_set>
+#include <vector>
+
 class TileBlock
 {
 public:
@@ -232,6 +235,10 @@ public:
 
     const auto& getCreatures() const { return m_knownCreatures; }
 
+    void setDrawOnTopLooktypes(const std::vector<int>& looktypes);
+    bool isDrawOnTopLooktype(int looktype) const { return m_drawOnTopLooktypes.contains(looktype); }
+    bool creatureDrawsOnTop(const CreaturePtr& creature) const;
+
 private:
     struct FloorData
     {
@@ -250,6 +257,7 @@ private:
     std::vector<MapViewPtr> m_mapViews;
 
     std::unordered_map<uint32_t, CreaturePtr> m_knownCreatures;
+    std::unordered_set<int> m_drawOnTopLooktypes{ 951, 959 };
 
     std::unordered_map<UIWidgetPtr, AttachableObjectPtr> m_attachedObjectWidgetMap;
 

@@ -30,9 +30,12 @@
 #include "statictext.h"
 
 void beginTileDrawGeneration();
+uint32_t currentTileDrawGeneration();
 
 class Tile final : public AttachableObject
 {
+    friend class MapView;
+
 public:
     Tile(const Position& position);
 

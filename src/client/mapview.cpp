@@ -33,6 +33,8 @@
 #include "missile.h"
 #include "tile.h"
 #include "item.h"
+
+#include <unordered_set>
 #include <framework/input/mouse.h>
 #include "framework/core/asyncdispatcher.h"
 #include "framework/core/eventdispatcher.h"
@@ -164,6 +166,8 @@ void MapView::drawFloor(const bool updateHover)
         const auto& map = m_floors[z].cachedVisibleTiles;
         std::vector<std::pair<TilePtr, uint32_t>> walking_tiles;
         beginTileDrawGeneration();
+        if (z == cameraPosition.z)
+            m_cameraFloorDrawGeneration = currentTileDrawGeneration();
 
         for (const auto& tile : map.tiles) {
             uint32_t tileFlags = flags;
@@ -234,6 +238,50 @@ void MapView::drawFloor(const bool updateHover)
             g_drawPool.addTexturedRect(crosshairRect, m_crosshairTexture);
         }
     }
+
+    drawOnTopCreatures();
+}
+
+void MapView::drawOnTopCreatures()
+{
+    const auto camera = m_posInfo.camera;
+    if (!camera.isValid() || m_cameraFloorDrawGeneration == 0)
+        return;
+
+    const float scale = g_drawPool.getScaleFactor();
+    std::unordered_set<uint32_t> drawn;
+
+    g_drawPool.setDrawOrder(DrawOrder::FIFTH);
+    for (const auto& tile : m_floors[camera.z].cachedVisibleTiles.tiles) {
+        if (!tile || tile->m_drawGeneration != m_cameraFloorDrawGeneration)
+            continue;
+
+        const Point dest = tile->m_lastDrawDest;
+        auto drawCreatureOnTop = [&](const CreaturePtr& creature, const Point& creatureDest) {
+            if (!creature || !g_map.creatureDrawsOnTop(creature))
+                return;
+            if (!drawn.insert(creature->getId()).second)
+                return;
+            creature->draw(creatureDest, true);
+        };
+
+        for (const auto& thing : tile->m_things) {
+            if (!thing->isCreature() || thing->static_self_cast<Creature>()->isWalking())
+                continue;
+            const auto creature = thing->static_self_cast<Creature>();
+            const int elevation = creature->getDrawElevation();
+            drawCreatureOnTop(creature, dest - Point(elevation, elevation) * scale);
+        }
+
+        for (const auto& creature : tile->m_walkingCreatures) {
+            const Point cDest(
+                dest.x + ((creature->getPosition().x - tile->getPosition().x) * g_gameConfig.getSpriteSize() - creature->getDrawElevation()) * scale,
+                dest.y + ((creature->getPosition().y - tile->getPosition().y) * g_gameConfig.getSpriteSize() - creature->getDrawElevation()) * scale
+            );
+            drawCreatureOnTop(creature, cDest);
+        }
+    }
+    g_drawPool.resetDrawOrder();
 }
 
 void MapView::drawLights() {
