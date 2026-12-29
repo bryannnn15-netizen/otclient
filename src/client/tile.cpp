@@ -82,11 +82,13 @@ bool thingCanOverflowTile(const ThingPtr& thing)
 {
     if (!thing)
         return false;
-    if (thing->isCreature()) {
-        const auto* creature = static_cast<Creature*>(thing.get());
-        return creature->getWidth() > 1 || creature->getHeight() > 1 || creature->getRealSize() > g_gameConfig.getSpriteSize();
-    }
-    return thing->isItem() && (thing->getWidth() > 1 || thing->getHeight() > 1 || thing->isLyingCorpse());
+
+    // Walls and static map items must stay on their original draw. Redrawing them
+    // later paints them over creatures, and clipping that redraw cuts large items.
+    if (thing->isCreature())
+        return true;
+
+    return thing->isLyingCorpse();
 }
 
 Rect thingSpriteRect(const ThingPtr& thing, const Point& dest)
@@ -283,6 +285,7 @@ void Tile::redrawOverflowThings(const MapPosInfo& mapRect, const Point& dest, co
             }
         }
     }
+    g_drawPool.setClipRect(oldClipRect);
 }
 
 void Tile::drawLight(const MapPosInfo& mapRect, const Point& dest, LightView* lightView) {
