@@ -149,3 +149,4 @@ jobs:
           name: otclient_gl_x64
           path: artifacts/OpenGL/otclient_gl_x64.exe
           if-no-files-found: error
+# rebuild
