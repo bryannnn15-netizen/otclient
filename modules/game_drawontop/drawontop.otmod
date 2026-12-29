@@ -1,0 +1,7 @@
+Module
+  name: game_drawontop
+  description: Draw selected boss outfits above every map floor
+  sandboxed: true
+  scripts: [ drawontop ]
+  @onLoad: init()
+  @onUnload: terminate()

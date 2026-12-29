@@ -22,6 +22,12 @@
 
 #include "creature.h"
 
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <string>
+#include <unordered_map>
+
 #include "animator.h"
 #include "attachedeffect.h"
 #include "client/const.h"
@@ -40,6 +46,8 @@
 #include "paperdoll.h"
 #include "framework/core/clock.h"
 #include "framework/core/eventdispatcher.h"
+#include "framework/core/logger.h"
+#include "framework/core/resourcemanager.h"
 #include "framework/core/scheduledevent.h"
 #include "framework/graphics/drawpoolmanager.h"
 #include "framework/graphics/painter.h"
@@ -50,6 +58,7 @@
 #endif
 #include <framework/core/graphicalapplication.h>
 #include <framework/util/stats.h>
+#include <nlohmann/json.hpp>
 
 double Creature::speedA = 0;
 double Creature::speedB = 0;
@@ -370,6 +379,147 @@ void Creature::drawInformation(const MapPosInfo& mapRect, const Point& dest, con
     g_drawPool.select(DrawPoolType::MAP);
 }
 
+namespace {
+struct OutfitOffset
+{
+    std::array<int, 4> x{ 0, 0, 0, 0 };
+    std::array<int, 4> y{ 0, 0, 0, 0 };
+};
+
+std::unordered_map<int, OutfitOffset> g_outfitOffsets;
+bool g_autoCenterOversized = true;
+bool g_outfitOffsetsLoaded = false;
+bool g_outfitOffsetsDatLoaded = false;
+int g_outfitOffsetsVersion = -1;
+
+std::array<int, 4> parseOutfitAxis(const nlohmann::json& value)
+{
+    std::array<int, 4> out{ 0, 0, 0, 0 };
+    if (value.is_number_integer() || value.is_number_unsigned()) {
+        out.fill(value.get<int>());
+        return out;
+    }
+    if (!value.is_array())
+        return out;
+    for (int i = 0; i < 4 && i < static_cast<int>(value.size()); ++i) {
+        if (value[i].is_number())
+            out[i] = value[i].get<int>();
+    }
+    return out;
+}
+
+OutfitOffset parseOutfitOffset(const nlohmann::json& value)
+{
+    OutfitOffset offset;
+    if (value.is_number() || value.is_array()) {
+        offset.x = parseOutfitAxis(value);
+        return offset;
+    }
+    if (!value.is_object())
+        return offset;
+    if (value.contains("x"))
+        offset.x = parseOutfitAxis(value["x"]);
+    if (value.contains("y"))
+        offset.y = parseOutfitAxis(value["y"]);
+    return offset;
+}
+
+void applyDefaultOutfitOffsets()
+{
+    g_outfitOffsets.clear();
+    g_autoCenterOversized = true;
+    const auto setAll = [](const int lookType, const std::array<int, 4>& x) {
+        g_outfitOffsets[lookType] = OutfitOffset{ x, { 0, 0, 0, 0 } };
+    };
+    setAll(574, { 39, 39, 39, 39 });
+    setAll(575, { 39, 39, 39, 39 });
+    setAll(352, { 32, 55, 32, 10 });
+    setAll(355, { 32, 55, 32, 10 });
+    setAll(353, { 30, 37, 26, 28 });
+    setAll(356, { 30, 37, 26, 28 });
+    setAll(354, { 27, 37, 28, 28 });
+    setAll(357, { 27, 37, 28, 28 });
+}
+
+std::string outfitOffsetsPath(const int version)
+{
+    return fmt::format("/data/things/{}/outfit_offsets.json", version);
+}
+
+void loadOutfitOffsets()
+{
+    applyDefaultOutfitOffsets();
+
+    const int clientVersion = g_game.getClientVersion();
+    const int version = clientVersion > 0 ? clientVersion : 772;
+    std::string path = outfitOffsetsPath(version);
+    if (!g_resources.fileExists(path) && version != 772)
+        path = outfitOffsetsPath(772);
+
+    if (!g_resources.fileExists(path)) {
+        g_outfitOffsetsLoaded = true;
+        g_outfitOffsetsDatLoaded = g_things.isDatLoaded();
+        g_outfitOffsetsVersion = version;
+        return;
+    }
+
+    try {
+        const auto document = nlohmann::json::parse(g_resources.readFileContents(path));
+        if (document.contains("autoCenterOversized") && document["autoCenterOversized"].is_boolean())
+            g_autoCenterOversized = document["autoCenterOversized"].get<bool>();
+        if (document.contains("offsets") && document["offsets"].is_object()) {
+            for (const auto& [key, value] : document["offsets"].items()) {
+                try {
+                    const int lookType = std::stoi(key);
+                    g_outfitOffsets[lookType] = parseOutfitOffset(value);
+                } catch (const std::exception&) {
+                    g_logger.warning("Outfit offsets: ignoring invalid lookType '{}'", key);
+                }
+            }
+        }
+        g_logger.info("Outfit offsets: loaded {}", path);
+    } catch (const std::exception& e) {
+        applyDefaultOutfitOffsets();
+        g_logger.warning("Outfit offsets: failed to read {}: {}", path, e.what());
+    }
+
+    g_outfitOffsetsLoaded = true;
+    g_outfitOffsetsDatLoaded = g_things.isDatLoaded();
+    g_outfitOffsetsVersion = version;
+}
+
+void ensureOutfitOffsetsLoaded()
+{
+    const int clientVersion = g_game.getClientVersion();
+    const int version = clientVersion > 0 ? clientVersion : 772;
+    if (g_outfitOffsetsLoaded && g_outfitOffsetsDatLoaded == g_things.isDatLoaded() && g_outfitOffsetsVersion == version)
+        return;
+    loadOutfitOffsets();
+}
+
+}
+
+Point Creature::getOutfitCenteringShift()
+{
+    if (!m_outfit.isCreature())
+        return {};
+
+    ensureOutfitOffsetsLoaded();
+
+    const int lookType = m_outfit.getId();
+    const int dir = std::clamp<int>(m_numPatternX, 0, 3);
+    int shiftX = 0;
+    int shiftY = 0;
+    if (const auto it = g_outfitOffsets.find(lookType); it != g_outfitOffsets.end()) {
+        shiftX = it->second.x[dir];
+        shiftY = it->second.y[dir];
+    } else if (g_autoCenterOversized) {
+        if (auto* thingType = getThingType(); thingType && thingType->getWidth() > 2)
+            shiftX = (thingType->getWidth() - 2) * 16;
+    }
+    return { shiftX, shiftY };
+}
+
 void Creature::internalDraw(Point dest, const Color& color)
 {
     // Example of how to send a UniformValue to shader
@@ -380,6 +530,16 @@ void Creature::internalDraw(Point dest, const Color& color)
     };*/
 
     Point originalDest = dest;
+
+    // Shift only the outfit sprite so oversized bodies sit on the 32x32 anchor tile.
+    // originalDest stays unchanged so the target square and name/HP bar remain put.
+    if (m_outfit.isCreature()) {
+        const Point shift = getOutfitCenteringShift();
+        if (shift.x != 0 || shift.y != 0) {
+            dest.x += static_cast<int>(std::round(shift.x * g_drawPool.getScaleFactor()));
+            dest.y += static_cast<int>(std::round(shift.y * g_drawPool.getScaleFactor()));
+        }
+    }
 
     if (!m_jumpOffset.isNull()) {
         const auto& jumpOffset = m_jumpOffset * g_drawPool.getScaleFactor();
@@ -421,6 +581,10 @@ void Creature::internalDraw(Point dest, const Color& color)
             const auto& datType = getThingType();
             const bool useFramebuffer = !replaceColorShader && hasShader() && g_shaders.getShaderById(m_shaderId)->useFramebuffer();
 
+            // 8-facing outfits (patternX == 8): xPattern 4..7 hold NE, SE, SW, NW.
+            // Every other outfit keeps the classic 4-facing fallback in m_numPatternX.
+            const int outfitPatternX = getOutfitPatternX(datType);
+
             const auto& drawCreature = [&](const Point& dest) {
                 // yPattern => creature addon
                 for (int yPattern = 0; yPattern < getNumPatternY(); ++yPattern) {
@@ -432,14 +596,14 @@ void Creature::internalDraw(Point dest, const Color& color)
                         g_drawPool.setShaderProgram(g_shaders.getShaderById(m_shaderId), true/*, shaderAction*/);
                     }
 
-                    datType->draw(dest, 0, m_numPatternX, yPattern, m_numPatternZ, animationPhase, color);
+                    datType->draw(dest, 0, outfitPatternX, yPattern, m_numPatternZ, animationPhase, color);
 
                     if (m_drawOutfitColor && !replaceColorShader && getLayers() > 1) {
                         g_drawPool.setCompositionMode(CompositionMode::MULTIPLY);
-                        datType->draw(dest, SpriteMaskYellow, m_numPatternX, yPattern, m_numPatternZ, animationPhase, m_outfit.getHeadColor());
-                        datType->draw(dest, SpriteMaskRed, m_numPatternX, yPattern, m_numPatternZ, animationPhase, m_outfit.getBodyColor());
-                        datType->draw(dest, SpriteMaskGreen, m_numPatternX, yPattern, m_numPatternZ, animationPhase, m_outfit.getLegsColor());
-                        datType->draw(dest, SpriteMaskBlue, m_numPatternX, yPattern, m_numPatternZ, animationPhase, m_outfit.getFeetColor());
+                        datType->draw(dest, SpriteMaskYellow, outfitPatternX, yPattern, m_numPatternZ, animationPhase, m_outfit.getHeadColor());
+                        datType->draw(dest, SpriteMaskRed, outfitPatternX, yPattern, m_numPatternZ, animationPhase, m_outfit.getBodyColor());
+                        datType->draw(dest, SpriteMaskGreen, outfitPatternX, yPattern, m_numPatternZ, animationPhase, m_outfit.getLegsColor());
+                        datType->draw(dest, SpriteMaskBlue, outfitPatternX, yPattern, m_numPatternZ, animationPhase, m_outfit.getFeetColor());
                         g_drawPool.resetCompositionMode();
                     }
                 }
@@ -891,6 +1055,16 @@ void Creature::setHealthPercent(const uint8_t healthPercent)
 
     if (isDead())
         onDeath();
+}
+
+int Creature::getOutfitPatternX(ThingType* datType) const
+{
+    // Otc::Direction already orders the diagonals NorthEast=4, SouthEast=5,
+    // SouthWest=6, NorthWest=7, so the direction value is the xPattern.
+    if (datType && datType->getNumPatternX() >= 8
+        && m_direction >= Otc::NorthEast && m_direction <= Otc::NorthWest)
+        return static_cast<int>(m_direction);
+    return m_numPatternX;
 }
 
 void Creature::setDirection(const Otc::Direction direction)

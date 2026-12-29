@@ -414,6 +414,7 @@ set(SOURCE_FILES
         client/houses.cpp
         client/item.cpp
         client/itemtype.cpp
+        client/lightmapmanager.cpp
         client/lightview.cpp
         client/localplayer.cpp
         client/luafunctions.cpp

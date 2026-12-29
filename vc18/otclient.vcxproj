@@ -376,6 +376,7 @@
     <ClCompile Include="..\src\client\houses.cpp" />
     <ClCompile Include="..\src\client\item.cpp" />
     <ClCompile Include="..\src\client\itemtype.cpp" />
+    <ClCompile Include="..\src\client\lightmapmanager.cpp" />
     <ClCompile Include="..\src\client\lightview.cpp" />
     <ClCompile Include="..\src\client\localplayer.cpp" />
     <ClCompile Include="..\src\client\luafunctions.cpp" />
@@ -573,6 +574,7 @@
     <ClInclude Include="..\src\client\houses.h" />
     <ClInclude Include="..\src\client\item.h" />
     <ClInclude Include="..\src\client\itemtype.h" />
+    <ClInclude Include="..\src\client\lightmapmanager.h" />
     <ClInclude Include="..\src\client\lightview.h" />
     <ClInclude Include="..\src\client\localplayer.h" />
     <ClInclude Include="..\src\client\map.h" />

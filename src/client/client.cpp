@@ -21,6 +21,7 @@
  */
 
 #include "client.h"
+#include "lightmapmanager.h"
 
 #include "game.h"
 #include "gameconfig.h"
@@ -73,6 +74,7 @@ void Client::terminate()
     g_map.terminate();
     g_minimap.terminate();
     g_things.terminate();
+    g_lightMaps.terminate();
     g_sprites.terminate();
     g_spriteAppearances.terminate();
     g_shaders.terminate();

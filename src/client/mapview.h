@@ -180,6 +180,8 @@ private:
         Timer fadingTimers;
     };
 
+    uint32_t m_cameraFloorDrawGeneration{ 0 };
+
     struct Crosshair
     {
         bool positionChanged = false;
@@ -205,6 +207,7 @@ private:
     uint8_t calcLastVisibleFloor() const;
 
     void drawFloor(bool updateHover);
+    void drawOnTopCreatures();
     void drawLights();
 
     bool canFloorFade() const { return m_floorViewMode == Otc::FADE && m_floorFading; }

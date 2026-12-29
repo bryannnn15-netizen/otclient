@@ -23,9 +23,13 @@
 #include "map.h"
 
 #include "animatedtext.h"
+#include "client.h"
 #include "client/const.h"
+#include "creature.h"
 #include "creatures.h"
 #include "game.h"
+#include "outfit.h"
+#include "uimap.h"
 #include "gameconfig.h"
 #include "item.h"
 #include "localplayer.h"
@@ -80,9 +84,34 @@ void Map::init()
 
     resetAwareRange();
 
+    m_drawOnTopLooktypes = { 951, 959 };
+
 #ifdef FRAMEWORK_EDITOR
     m_animationFlags |= Animation_Show;
 #endif
+}
+
+void Map::setDrawOnTopLooktypes(const std::vector<int>& looktypes)
+{
+    m_drawOnTopLooktypes.clear();
+    for (const int looktype : looktypes) {
+        if (looktype > 0)
+            m_drawOnTopLooktypes.insert(looktype);
+    }
+}
+
+bool Map::creatureDrawsOnTop(const CreaturePtr& creature) const
+{
+    if (!creature || !creature->getOutfit().isCreature())
+        return false;
+    if (!isDrawOnTopLooktype(creature->getOutfit().getId()))
+        return false;
+
+    const auto& mapWidget = g_client.getMapWidget();
+    if (!mapWidget || !mapWidget->getMapView())
+        return false;
+
+    return creature->getPosition().z == mapWidget->getMapView()->getCameraPosition().z;
 }
 
 void Map::terminate()

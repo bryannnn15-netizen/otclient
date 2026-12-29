@@ -24,6 +24,7 @@
 
 #include "client.h"
 #include "client/const.h"
+#include "creature.h"
 #include "localplayer.h"
 #include "effect.h"
 #include "game.h"
@@ -36,6 +37,20 @@
 #include "framework/core/clock.h"
 #include "framework/core/eventdispatcher.h"
 #include "framework/graphics/drawpoolmanager.h"
+
+namespace {
+uint32_t g_tileDrawGeneration = 0;
+}
+
+void beginTileDrawGeneration()
+{
+    ++g_tileDrawGeneration;
+}
+
+uint32_t currentTileDrawGeneration()
+{
+    return g_tileDrawGeneration;
+}
 
 Tile::Tile(const Position& position) : m_position(position) {}
 
@@ -67,9 +82,52 @@ void drawThing(const ThingPtr& thing, const Point& dest, const int flags, uint8_
     }
 }
 
+namespace {
+bool thingCanOverflowTile(const ThingPtr& thing)
+{
+    if (!thing)
+        return false;
+
+    // Walls and static map items must stay on their original draw. Redrawing them
+    // later paints them over creatures, and clipping that redraw cuts large items.
+    if (thing->isCreature())
+        return true;
+
+    return thing->isLyingCorpse();
+}
+
+Rect thingSpriteRect(const ThingPtr& thing, const Point& dest)
+{
+    const float scale = g_drawPool.getScaleFactor();
+    const int sprite = g_gameConfig.getSpriteSize();
+    Point shift;
+    Point walk;
+    if (thing->isCreature()) {
+        auto* creature = static_cast<Creature*>(thing.get());
+        shift = creature->getOutfitCenteringShift();
+        walk = creature->getWalkOffset();
+    }
+
+    const int tilesW = std::max(1, thing->getWidth());
+    const int tilesH = std::max(1, thing->getHeight());
+    const Point topLeft = dest + walk * scale
+        + Point(shift.x, shift.y) * scale
+        - thing->getDisplacement() * scale
+        - Point(tilesW - 1, tilesH - 1) * sprite * scale;
+    const int real = std::max(thing->getRealSize(), std::max(tilesW, tilesH) * sprite);
+    return Rect(topLeft, Size(real, real) * scale);
+}
+
+bool rectsOverlap(const Rect& a, const Rect& b)
+{
+    return a.left() < b.right() && a.right() > b.left() && a.top() < b.bottom() && a.bottom() > b.top();
+}
+}
+
 void Tile::draw(const MapPosInfo& mapRect, const Point& dest, const int flags, LightView* lightView)
 {
     m_lastDrawDest = dest;
+    m_drawGeneration = g_tileDrawGeneration;
 
     uint8_t drawElevation = 0;
 
@@ -102,7 +160,8 @@ void Tile::draw(const MapPosInfo& mapRect, const Point& dest, const int flags, L
                 if (flags == Otc::DrawLights)
                     creature->drawLight(cDest, lightView);
                 else {
-                    creature->draw(cDest, flags & Otc::DrawThings);
+                    if (flags == Otc::DrawLights || !g_map.creatureDrawsOnTop(creature))
+                        creature->draw(cDest, flags & Otc::DrawThings);
                     creature->drawInformation(mapRect, cDest + creature->getDrawElevation() * g_drawPool.getScaleFactor(), flags);
                 }
             }
@@ -137,10 +196,104 @@ void Tile::draw(const MapPosInfo& mapRect, const Point& dest, const int flags, L
         }
     }
 
+    // Repaint oversized sprites from already-drawn anchors over this tile's ground,
+    // borders and items, but under this tile's own creatures and top items.
+    redrawOverflowThings(mapRect, dest, flags);
+
     drawCreature(mapRect, dest, flags, false, drawElevation);
     drawTop(dest, flags, false, drawElevation);
     drawAttachedEffect(dest, dest, lightView, true);
     drawAttachedParticlesEffect(dest);
+}
+
+void Tile::redrawOverflowThings(const MapPosInfo& mapRect, const Point& dest, const int flags)
+{
+    if (flags == Otc::DrawLights)
+        return;
+
+    const float scale = g_drawPool.getScaleFactor();
+    const int tilePx = static_cast<int>(g_gameConfig.getSpriteSize() * scale);
+
+    // Multi-tile walls and items on this anchor paint north and west of the tile.
+    // Those pixels can land on tiles that were drawn before the creature, so the
+    // redraw clip has to cover that span and not only this anchor tile.
+    int extendW = 0;
+    int extendH = 0;
+    for (const auto& thing : m_things) {
+        if (thing->isCreature())
+            continue;
+        extendW = std::max(extendW, thing->getWidth() - 1);
+        extendH = std::max(extendH, thing->getHeight() - 1);
+    }
+    const Rect coverRect(
+        dest - Point(extendW, extendH) * tilePx,
+        Size((extendW + 1) * tilePx, (extendH + 1) * tilePx)
+    );
+
+    // Tiles are drawn by diagonal, south-west to north-east inside one diagonal.
+    // An already-drawn anchor can therefore sit west of this tile. The generation
+    // check drops anchors that have not been drawn yet. A tile directly north of a
+    // creature is drawn first, so that case does not need a redraw: the creature
+    // is painted later and already covers that wall.
+    constexpr int kSearch = 8;
+    const auto oldClipRect = g_drawPool.getClipRect();
+    for (int dx = -kSearch; dx <= kSearch; ++dx) {
+        for (int dy = 0; dy <= kSearch; ++dy) {
+            if (dx == 0 && dy == 0)
+                continue;
+
+            const auto& other = g_map.getTile(m_position.translated(dx, dy));
+            if (!other || other->m_drawGeneration != m_drawGeneration)
+                continue;
+
+            // A tile south of the creature must keep covering it.
+            if (m_position.y > other->getPosition().y)
+                continue;
+
+            const Point otherDest = other->m_lastDrawDest;
+            auto redrawThing = [&](const ThingPtr& thing, const Point& thingDest) {
+                if (!thingCanOverflowTile(thing))
+                    return;
+                if (thing->isCreature() && g_map.creatureDrawsOnTop(thing->static_self_cast<Creature>()))
+                    return;
+                if (!rectsOverlap(thingSpriteRect(thing, thingDest), coverRect))
+                    return;
+
+                g_drawPool.setDrawOrder(DrawOrder::THIRD);
+                g_drawPool.setClipRect(coverRect);
+                thing->draw(thingDest, true);
+                g_drawPool.setClipRect(oldClipRect);
+                g_drawPool.resetDrawOrder();
+
+                if (thing->isLyingCorpse() && other->m_tilesRedraw) {
+                    for (const auto& redrawTile : *other->m_tilesRedraw) {
+                        redrawTile->drawCreature(mapRect, redrawTile->m_lastDrawDest, flags, true, 0);
+                        redrawTile->drawTop(redrawTile->m_lastDrawDest, flags, true, 0);
+                    }
+                }
+            };
+
+            for (const auto& thing : other->m_things) {
+                if (thing->isCreature() && thing->static_self_cast<Creature>()->isWalking())
+                    continue;
+                if (!thing->isCreature() && !thing->isItem())
+                    continue;
+                const int elevation = thing->isCreature()
+                    ? thing->static_self_cast<Creature>()->getDrawElevation()
+                    : other->getDrawElevation();
+                redrawThing(thing, otherDest - Point(elevation, elevation) * scale);
+            }
+
+            for (const auto& creature : other->m_walkingCreatures) {
+                const Point cDest(
+                    otherDest.x + ((creature->getPosition().x - other->getPosition().x) * g_gameConfig.getSpriteSize() - creature->getDrawElevation()) * scale,
+                    otherDest.y + ((creature->getPosition().y - other->getPosition().y) * g_gameConfig.getSpriteSize() - creature->getDrawElevation()) * scale
+                );
+                redrawThing(creature, cDest);
+            }
+        }
+    }
+    g_drawPool.setClipRect(oldClipRect);
 }
 
 void Tile::drawLight(const MapPosInfo& mapRect, const Point& dest, LightView* lightView) {
@@ -178,8 +331,10 @@ void Tile::drawCreature(const MapPosInfo& mapRect, const Point& dest, const int 
                 localPlayerDrawed = true;
             }
 
-            drawThing(thing, dest, flags, drawElevation, lightView);
-            static_cast<Creature*>(thing.get())->drawInformation(mapRect, dest, flags);
+            const auto creature = thing->static_self_cast<Creature>();
+            if (flags == Otc::DrawLights || !g_map.creatureDrawsOnTop(creature))
+                drawThing(thing, dest, flags, drawElevation, lightView);
+            creature->drawInformation(mapRect, dest, flags);
         }
     }
 
@@ -198,7 +353,8 @@ void Tile::drawCreature(const MapPosInfo& mapRect, const Point& dest, const int 
         if (flags == Otc::DrawLights)
             creature->drawLight(cDest, lightView);
         else {
-            creature->draw(cDest, flags & Otc::DrawThings);
+            if (flags == Otc::DrawLights || !g_map.creatureDrawsOnTop(creature))
+                creature->draw(cDest, flags & Otc::DrawThings);
             creature->drawInformation(mapRect, cDest + creature->getDrawElevation() * g_drawPool.getScaleFactor(), flags);
         }
     }
@@ -206,7 +362,8 @@ void Tile::drawCreature(const MapPosInfo& mapRect, const Point& dest, const int 
 
     // draw the local character if he is on a virtual tile, that is, his visual position is not the same as the server.
     if (!localPlayerDrawed && g_game.getLocalPlayer() && !g_game.getLocalPlayer()->isWalking() && g_game.getLocalPlayer()->getPosition() == m_position) {
-        drawThing(g_game.getLocalPlayer(), dest, flags, drawElevation, lightView);
+        if (flags == Otc::DrawLights || !g_map.creatureDrawsOnTop(g_game.getLocalPlayer()))
+            drawThing(g_game.getLocalPlayer(), dest, flags, drawElevation, lightView);
     }
 }
 
