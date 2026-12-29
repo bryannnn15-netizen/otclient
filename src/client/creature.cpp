@@ -496,6 +496,28 @@ void ensureOutfitOffsetsLoaded()
         return;
     loadOutfitOffsets();
 }
+
+}
+
+Point Creature::getOutfitCenteringShift()
+{
+    if (!m_outfit.isCreature())
+        return {};
+
+    ensureOutfitOffsetsLoaded();
+
+    const int lookType = m_outfit.getId();
+    const int dir = std::clamp<int>(m_numPatternX, 0, 3);
+    int shiftX = 0;
+    int shiftY = 0;
+    if (const auto it = g_outfitOffsets.find(lookType); it != g_outfitOffsets.end()) {
+        shiftX = it->second.x[dir];
+        shiftY = it->second.y[dir];
+    } else if (g_autoCenterOversized) {
+        if (auto* thingType = getThingType(); thingType && thingType->getWidth() > 2)
+            shiftX = (thingType->getWidth() - 2) * 16;
+    }
+    return { shiftX, shiftY };
 }
 
 void Creature::internalDraw(Point dest, const Color& color)
@@ -512,22 +534,10 @@ void Creature::internalDraw(Point dest, const Color& color)
     // Shift only the outfit sprite so oversized bodies sit on the 32x32 anchor tile.
     // originalDest stays unchanged so the target square and name/HP bar remain put.
     if (m_outfit.isCreature()) {
-        ensureOutfitOffsetsLoaded();
-
-        const int lookType = m_outfit.getId();
-        const int dir = std::clamp<int>(m_numPatternX, 0, 3);
-        int shiftX = 0;
-        int shiftY = 0;
-        if (const auto it = g_outfitOffsets.find(lookType); it != g_outfitOffsets.end()) {
-            shiftX = it->second.x[dir];
-            shiftY = it->second.y[dir];
-        } else if (g_autoCenterOversized) {
-            if (auto* thingType = getThingType(); thingType && thingType->getWidth() > 2)
-                shiftX = (thingType->getWidth() - 2) * 16;
-        }
-        if (shiftX != 0 || shiftY != 0) {
-            dest.x += static_cast<int>(std::round(shiftX * g_drawPool.getScaleFactor()));
-            dest.y += static_cast<int>(std::round(shiftY * g_drawPool.getScaleFactor()));
+        const Point shift = getOutfitCenteringShift();
+        if (shift.x != 0 || shift.y != 0) {
+            dest.x += static_cast<int>(std::round(shift.x * g_drawPool.getScaleFactor()));
+            dest.y += static_cast<int>(std::round(shift.y * g_drawPool.getScaleFactor()));
         }
     }
 

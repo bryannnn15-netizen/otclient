@@ -132,6 +132,7 @@ public:
     bool hasMountShader() const { return m_mountShaderId > 0; }
 
     Point getDisplacement() const override;
+    Point getOutfitCenteringShift();
     Point getWalkOffset() { return m_walkOffset; }
     PointF getJumpOffset() { return m_jumpOffset; }
     Position getLastStepFromPosition() const { return m_lastStepFromPosition; }

@@ -163,6 +163,7 @@ void MapView::drawFloor(const bool updateHover)
 
         const auto& map = m_floors[z].cachedVisibleTiles;
         std::vector<std::pair<TilePtr, uint32_t>> walking_tiles;
+        beginTileDrawGeneration();
 
         for (const auto& tile : map.tiles) {
             uint32_t tileFlags = flags;
@@ -185,6 +186,7 @@ void MapView::drawFloor(const bool updateHover)
                     }
 
                     tile->draw(m_posInfo, transformPositionTo2D(tile->getPosition()), tileFlags);
+                    tile->redrawOverflowThings(m_posInfo, transformPositionTo2D(tile->getPosition()), tileFlags);
 
                     if (alwaysTransparent)
                         g_drawPool.resetOpacity();
@@ -203,6 +205,7 @@ void MapView::drawFloor(const bool updateHover)
                 }
 
                 tile->draw(m_posInfo, transformPositionTo2D(tile->getPosition()), tileFlags);
+                tile->redrawOverflowThings(m_posInfo, transformPositionTo2D(tile->getPosition()), tileFlags);
 
                 if (alwaysTransparent)
                     g_drawPool.resetOpacity();

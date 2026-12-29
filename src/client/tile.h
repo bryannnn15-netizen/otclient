@@ -29,6 +29,8 @@
 #include "staticdata.h"
 #include "statictext.h"
 
+void beginTileDrawGeneration();
+
 class Tile final : public AttachableObject
 {
 public:
@@ -40,6 +42,7 @@ public:
     void onAddInMapView();
     void draw(const MapPosInfo& mapRect, const Point& dest, int flags, LightView* lightView = nullptr);
     void drawLight(const MapPosInfo& mapRect, const Point& dest, LightView* lightView);
+    void redrawOverflowThings(const MapPosInfo& mapRect, const Point& dest, int flags);
 
     void clean();
 
@@ -203,6 +206,7 @@ private:
 
     Position m_position;
     Point m_lastDrawDest;
+    uint32_t m_drawGeneration{ 0 };
 
     uint8_t m_drawElevation{ 0 };
     uint8_t m_minimapColor{ 0 };
