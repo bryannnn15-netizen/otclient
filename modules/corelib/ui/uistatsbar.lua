@@ -107,7 +107,37 @@ function UIStatsBar:onStyleApply(styleName, styleNode)
 end
 
 function UIStatsBar:setValue(value, total)
-    if not (value) or not (total) or total == 0 or not (self.statsType) or not (self.statsSize) or not (self.statsOrientation) then
+    if value == nil or total == nil or not (self.statsType) or not (self.statsSize) or not (self.statsOrientation) then
+        return
+    end
+
+    -- A max of 0 is valid (e.g. a new character with no vocation has 0 max mana).
+    -- Show 0/0 with an empty bar instead of leaving the style placeholder text.
+    if total <= 0 then
+        self.currentValue = 0
+        self.currentTotal = 0
+        if self.bar then
+            if self.statsOrientation == 'horizontal' then
+                self.bar:setWidth(0)
+            elseif self.statsOrientation == 'vertical' then
+                self.bar:setHeight(0)
+            end
+        end
+        if self.text then
+            if self.showText then
+                self.text:show()
+                if self.manaShieldText then
+                    self.text:setText(self.manaShieldText)
+                else
+                    self.text:setText('0/0')
+                end
+                if self.onStatsTextUpdate then
+                    self.onStatsTextUpdate(self)
+                end
+            else
+                self.text:hide()
+            end
+        end
         return
     end
 

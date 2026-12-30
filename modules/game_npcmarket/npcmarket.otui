@@ -1,0 +1,279 @@
+// Universal NPC trade & services window. Styles reused from the client.
+
+NpcMarketRow < UIWidget
+  height: 42
+  margin-bottom: 3
+  phantom: false
+  background-color: #00000033
+  $hover:
+    background-color: #ffffff12
+
+  UIWidget
+    id: frame
+    size: 34 34
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 3
+    image-source: /images/ui/panel_flat
+    image-border: 1
+    background-color: #00000055
+    phantom: true
+
+    Item
+      id: icon
+      anchors.fill: parent
+      margin: 1
+      virtual: true
+      phantom: true
+
+    UIWidget
+      id: minimap
+      anchors.fill: parent
+      margin: 1
+      image-smooth: false
+      visible: false
+      phantom: true
+
+  Label
+    id: name
+    anchors.left: frame.right
+    anchors.top: parent.top
+    margin-left: 6
+    margin-top: 5
+    width: 190
+    height: 15
+    text-align: left
+    color: #e8e8e8
+    phantom: true
+
+  Label
+    id: info
+    anchors.left: frame.right
+    anchors.top: name.bottom
+    margin-left: 6
+    margin-top: 2
+    width: 190
+    height: 14
+    text-align: left
+    color: #a8a8a8
+    phantom: true
+
+  Label
+    id: price
+    anchors.right: qty.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8
+    width: 80
+    text-align: right
+    color: #ffd700
+    phantom: true
+
+  SpinBox
+    id: qty
+    size: 46 22
+    anchors.right: action.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+    minimum: 1
+    maximum: 100
+    step: 1
+    value: 1
+    focusable: true
+    editable: true
+
+  Button
+    id: action
+    text: Buy
+    width: 60
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+
+NpcMarketServiceRow < UIWidget
+  height: 36
+  margin-bottom: 3
+  phantom: false
+  background-color: #00000033
+  $hover:
+    background-color: #ffffff12
+
+  Label
+    id: name
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    width: 250
+    text-align: left
+    color: #e8e8e8
+    phantom: true
+
+  Label
+    id: price
+    anchors.right: amount.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8
+    width: 70
+    text-align: right
+    color: #ffd700
+    phantom: true
+
+  TextEdit
+    id: amount
+    focusable: true
+    editable: true
+    size: 70 22
+    anchors.right: action.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+
+  Button
+    id: action
+    text: OK
+    width: 70
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+
+MainWindow
+  id: npcMarketWindow
+  text: NPC
+  size: 500 420
+  visible: false
+  @onEscape: modules.game_npcmarket.NpcMarketUI.hide()
+
+  Label
+    id: bank
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    margin-top: 2
+    font: verdana-11px-rounded
+    color: #ffd700
+    text: 'Bank balance: 0 gp'
+
+  Label
+    id: carried
+    anchors.top: bank.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    margin-top: 4
+    font: verdana-11px-rounded
+    color: #ffd700
+    text: 'Carried coins: 0 gp'
+
+  Button
+    id: talkButton
+    text: Talk
+    width: 60
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-top: 6
+    @onClick: modules.game_npcmarket.NpcMarketUI.talk()
+
+  Panel
+    id: tabs
+    anchors.top: carried.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    height: 22
+
+    Button
+      id: tabBuy
+      text: Buy
+      width: 80
+      anchors.left: parent.left
+      anchors.top: parent.top
+
+    Button
+      id: tabSell
+      text: Sell
+      width: 80
+      anchors.left: tabBuy.right
+      anchors.top: parent.top
+      margin-left: 3
+
+    Button
+      id: tabSpells
+      text: Spells
+      width: 80
+      anchors.left: tabSell.right
+      anchors.top: parent.top
+      margin-left: 3
+
+    Button
+      id: tabTravel
+      text: Travel
+      width: 80
+      anchors.left: tabSpells.right
+      anchors.top: parent.top
+      margin-left: 3
+
+    Button
+      id: tabServices
+      text: Services
+      width: 80
+      anchors.left: tabTravel.right
+      anchors.top: parent.top
+      margin-left: 3
+
+  ScrollablePanel
+    id: offerList
+    anchors.top: tabs.bottom
+    anchors.left: parent.left
+    anchors.right: offersScrollBar.left
+    anchors.bottom: status.top
+    margin-top: 6
+    margin-bottom: 6
+    margin-right: 3
+    padding: 1
+    phantom: false
+    focusable: false
+    vertical-scrollbar: offersScrollBar
+    layout:
+      type: verticalBox
+      spacing: 0
+
+  VerticalScrollBar
+    id: offersScrollBar
+    anchors.top: tabs.bottom
+    anchors.bottom: status.top
+    anchors.right: parent.right
+    margin-top: 6
+    margin-bottom: 6
+    step: 45
+    pixels-scroll: true
+
+  Label
+    id: status
+    anchors.bottom: closeButton.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 6
+    height: 28
+    text-wrap: true
+    text-align: center
+    color: #ffd700
+    text: ''
+
+  Button
+    id: closeButton
+    text: Close
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    width: 80
+    @onClick: modules.game_npcmarket.NpcMarketUI.hide()
+
+  CheckBox
+    id: buyWithBp
+    text: Buy with backpack
+    tooltip: Pack bought items into backpacks (+20 gp per backpack)
+    font: verdana-11px-rounded
+    color: #dfdfdf
+    width: 175
+    height: 16
+    anchors.left: parent.left
+    anchors.verticalCenter: closeButton.verticalCenter
+    margin-left: 2

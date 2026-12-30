@@ -191,7 +191,7 @@ StatsBarUp < UIStatsBar
     anchors.horizontalCenter: parent.horizontalCenter
     text-align: center
     visible: false
-    !text: '9999999999/9999999999'
+    !text: '0/0'
 
 StatsBarTopWithShrink < UIWidget
   UIWidget
@@ -1031,7 +1031,7 @@ StatsBarUp < UIStatsBar
     anchors.horizontalCenter: parent.horizontalCenter
     text-align: center
     visible: false
-    !text: '9999999999/9999999999'
+    !text: '0/0'
 
 StatsBarUpTransparent < UIStatsBar
   StatsBarNoBackground
@@ -1058,7 +1058,7 @@ StatsBarUpTransparent < UIStatsBar
     anchors.horizontalCenter: parent.horizontalCenter
     text-align: center
     visible: false
-    !text: '9999999999/9999999999'
+    !text: '0/0'
 
 StatsBarBottomWithShrink < UIWidget
   UIWidget
