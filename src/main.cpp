@@ -130,7 +130,7 @@ int main(const int argc, const char* argv[])
 #endif
 
     // a --user-dir override isolates all persisted state (configs, remember
-    // password, bot profiles) under a caller-chosen dir; set before init.lua
+    // password, profiles) under a caller-chosen dir; set before init.lua
     // resolves the write dir via setupUserWriteDir. see #1540
     if (const auto userDir = parseUserDir(args); !userDir.empty()) {
         g_resources.setUserDirOverride(userDir);

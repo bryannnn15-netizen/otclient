@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-30
+- Removed the built-in bot module (`game_bot`, including vBot and CaveBot configs) so client rebuilds no longer ship automation.
+
 ## 2026-02-04
 - Added OTML alias resolution so `.otui` files can declare variables (e.g. `&primaryColor`) and reference them as `$primaryColor`, improving theme consistency and readability.
 
