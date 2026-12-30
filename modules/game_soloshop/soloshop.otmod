@@ -1,0 +1,8 @@
+Module
+  name: game_soloshop
+  description: Store, Market & More window (server sends "[Market] ..." hidden messages)
+  author: local
+  sandboxed: true
+  scripts: [ soloshop ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30
+- Removed the built-in bot module (`game_bot`, including vBot and CaveBot configs) so client rebuilds no longer ship automation.
+- Synced published Solo Rune client fixes: stats bars show `0/0` when max is 0, language picker heading font, `Services.status` login URL, hidden boosted-creature panel, and Solo Rune shop/market/runekeg UI fixes.
+
 ## 2026-02-04
 - Added OTML alias resolution so `.otui` files can declare variables (e.g. `&primaryColor`) and reference them as `$primaryColor`, improving theme consistency and readability.
 

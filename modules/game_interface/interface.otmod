@@ -27,6 +27,9 @@ Module
     - game_viplist
     - game_battle
     - game_npctrade
+    - game_runekeg
+    - game_soloshop
+    - game_npcmarket
     - game_textwindow
     - game_playertrade
     - game_bugreport

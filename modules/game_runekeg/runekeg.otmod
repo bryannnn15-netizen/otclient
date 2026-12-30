@@ -1,0 +1,8 @@
+Module
+  name: game_runekeg
+  description: Rune Maker Keg window (server sends "[RuneKeg] ..." hidden messages)
+  author: local
+  sandboxed: true
+  scripts: [ runekeg ]
+  @onLoad: init()
+  @onUnload: terminate()

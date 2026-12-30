@@ -125,7 +125,7 @@ function controllerNpcTrader:onCloseNpcTrade()
     end
 end
 
-function sellAll(...) -- Vbot Call
+function sellAll(...)
     if controllerNpcTrader:isLegacyMode() then
         sellAllLegacy(...)
     else
@@ -133,7 +133,7 @@ function sellAll(...) -- Vbot Call
     end
 end
 
-function isTrading(...) -- Vbot Call
+function isTrading(...)
     if controllerNpcTrader:isLegacyMode() then
         return isTradingLegacy(...)
     end
@@ -141,7 +141,7 @@ function isTrading(...) -- Vbot Call
     return controllerNpcTrader.isTradeOpen == true
 end
 
-function getSellItems(...) -- Vbot Call
+function getSellItems(...)
     if controllerNpcTrader:isLegacyMode() then
         return getSellItemsLegacy(...)
     end
@@ -149,7 +149,7 @@ function getSellItems(...) -- Vbot Call
     return controllerNpcTrader.sellItems or {}
 end
 
-function getBuyItems(...) -- Vbot Call
+function getBuyItems(...)
     if controllerNpcTrader:isLegacyMode() then
         return getBuyItemsLegacy(...)
     end
@@ -157,7 +157,7 @@ function getBuyItems(...) -- Vbot Call
     return controllerNpcTrader.buyItems or {}
 end
 
-function getSellQuantity(item) -- Vbot Call
+function getSellQuantity(item)
     if controllerNpcTrader:isLegacyMode() then
         return getSellQuantityLegacy(item)
     end
@@ -169,7 +169,7 @@ function getSellQuantity(item) -- Vbot Call
     return controllerNpcTrader:getSellQuantity(item)
 end
 
-function canTradeItem(item) -- Vbot Call
+function canTradeItem(item)
     if controllerNpcTrader:isLegacyMode() then
         return canTradeItemLegacy(item)
     end
@@ -204,7 +204,7 @@ function canTradeItem(item) -- Vbot Call
     return controllerNpcTrader:canTradeItem(tradeEntry)
 end
 
-function closeNpcTrade(...) -- Vbot Call
+function closeNpcTrade(...)
     if controllerNpcTrader:isLegacyMode() then
         return closeNpcTradeLegacy(...)
     end

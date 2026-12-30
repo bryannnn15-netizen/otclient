@@ -1,0 +1,236 @@
+MainWindow
+  id: runeKegWindow
+  !text: tr('Rune Maker NPC')
+  size: 640 450
+  visible: false
+  @onEscape: modules.game_runekeg.hide()
+
+  Panel
+    id: leftPanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: feedback.top
+    width: 285
+    margin-bottom: 6
+
+    Label
+      id: info
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      text-wrap: true
+      text-auto-resize: true
+      text: Choose a rune backpack (20 runes). Price: 220 gp.
+
+    TextList
+      id: runeList
+      anchors.top: info.bottom
+      anchors.left: parent.left
+      anchors.right: runeScroll.left
+      anchors.bottom: bar.top
+      margin-top: 6
+      margin-bottom: 8
+      focusable: false
+      vertical-scrollbar: runeScroll
+
+    VerticalScrollBar
+      id: runeScroll
+      anchors.top: info.bottom
+      anchors.right: parent.right
+      anchors.bottom: bar.top
+      margin-top: 6
+      margin-bottom: 8
+      step: 14
+      pixels-scroll: true
+
+    ProgressBar
+      id: bar
+      anchors.bottom: status.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 4
+      height: 18
+      background-color: #3b8f3b
+
+    Label
+      id: status
+      anchors.bottom: startButton.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 6
+      text-align: center
+      text: Idle
+
+    Button
+      id: startButton
+      !text: tr('Start (220 gp)')
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      width: 140
+      @onClick: modules.game_runekeg.onPrimaryAction()
+
+    Button
+      id: packButton
+      !text: tr('Pack to Inbox')
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      width: 120
+      @onClick: modules.game_runekeg.packNpc()
+
+  Panel
+    id: rightPanel
+    anchors.top: parent.top
+    anchors.left: leftPanel.right
+    anchors.right: parent.right
+    anchors.bottom: feedback.top
+    margin-left: 12
+    margin-bottom: 6
+
+    Label
+      id: nameLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      text: NPC Name:
+      margin-top: 3
+
+    TextEdit
+      id: nameInput
+      anchors.top: parent.top
+      anchors.left: nameLabel.right
+      anchors.right: renameButton.left
+      margin-left: 6
+      margin-right: 6
+      max-length: 24
+
+    Button
+      id: renameButton
+      !text: tr('Rename')
+      anchors.top: parent.top
+      anchors.right: parent.right
+      width: 68
+      @onClick: modules.game_runekeg.saveName()
+
+    Panel
+      id: previewBox
+      anchors.top: nameInput.bottom
+      anchors.left: parent.left
+      margin-top: 8
+      size: 86 112
+      border-width: 1
+      border-color: #444444
+      background-color: #1b1b1b
+
+      UICreature
+        id: outfitPreview
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-top: 8
+        size: 64 64
+        animate: true
+
+      Label
+        id: outfitNameLabel
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-bottom: 4
+        text-align: center
+        text-auto-resize: true
+        text: Mage (M)
+
+    TextList
+      id: outfitList
+      anchors.top: previewBox.top
+      anchors.left: previewBox.right
+      anchors.right: outfitScroll.left
+      anchors.bottom: previewBox.bottom
+      margin-left: 8
+      focusable: false
+      vertical-scrollbar: outfitScroll
+
+    VerticalScrollBar
+      id: outfitScroll
+      anchors.top: previewBox.top
+      anchors.right: parent.right
+      anchors.bottom: previewBox.bottom
+      step: 14
+      pixels-scroll: true
+
+    Panel
+      id: partButtons
+      anchors.top: previewBox.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 8
+      height: 22
+
+      Button
+        id: partHead
+        !text: tr('Head')
+        anchors.top: parent.top
+        anchors.left: parent.left
+        width: 72
+        @onClick: modules.game_runekeg.selectColorPart('head')
+
+      Button
+        id: partBody
+        !text: tr('Primary')
+        anchors.top: parent.top
+        anchors.left: partHead.right
+        margin-left: 4
+        width: 72
+        @onClick: modules.game_runekeg.selectColorPart('body')
+
+      Button
+        id: partLegs
+        !text: tr('Secondary')
+        anchors.top: parent.top
+        anchors.left: partBody.right
+        margin-left: 4
+        width: 76
+        @onClick: modules.game_runekeg.selectColorPart('legs')
+
+      Button
+        id: partFeet
+        !text: tr('Detail')
+        anchors.top: parent.top
+        anchors.left: partLegs.right
+        margin-left: 4
+        width: 72
+        @onClick: modules.game_runekeg.selectColorPart('feet')
+
+    Panel
+      id: colorGrid
+      anchors.top: partButtons.bottom
+      anchors.left: parent.left
+      margin-top: 6
+      size: 304 112
+      background-color: #111111
+      border-width: 1
+      border-color: #444444
+
+    Button
+      id: applyOutfitButton
+      !text: tr('Apply Outfit & Colors')
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      @onClick: modules.game_runekeg.applyOutfit()
+
+  Label
+    id: feedback
+    anchors.bottom: closeButton.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 6
+    color: #ffd700
+    text-align: center
+    text:
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    width: 80
+    @onClick: modules.game_runekeg.hide()

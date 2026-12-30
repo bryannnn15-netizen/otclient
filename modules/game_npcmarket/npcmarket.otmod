@@ -1,0 +1,8 @@
+Module
+  name: game_npcmarket
+  description: Universal NPC trade and services window (server sends "[NpcMarket] ..." hidden messages)
+  author: local
+  sandboxed: true
+  scripts: [ npcmarket ]
+  @onLoad: init()
+  @onUnload: terminate()

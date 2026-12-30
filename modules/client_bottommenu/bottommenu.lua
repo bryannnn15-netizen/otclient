@@ -55,6 +55,9 @@ function init()
     eventSchedulerCalendarMonth = tonumber(os.date("%m"))
 
     boostedWindow = bottomMenu:recursiveGetChildById('boostedWindow')
+    -- Solo Rune: 7.4 has no boosted creatures; hide the boosted panel and the hint panel next to it.
+    boostedWindow:hide()
+    showOffWindow:hide()
     monsterOutfit = boostedWindow:recursiveGetChildById('creature')
     bossOutfit = boostedWindow:recursiveGetChildById('boss')
 

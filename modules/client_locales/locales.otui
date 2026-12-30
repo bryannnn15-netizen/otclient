@@ -1,5 +1,6 @@
 LocalesMainLabel < Label
-  font: sans-bold-16px
+  font: verdana-11px-antialised
+  color: #ffffff
 
 LocalesButton < UIWidget
   size: 96 96

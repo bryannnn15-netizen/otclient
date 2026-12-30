@@ -1,6 +1,6 @@
 local iconTopMenu = nil
 -- @ Minimap
-local minimapWidget = nil -- bot fix
+local minimapWidget = nil
 local otmm = true
 local oldPos = nil
 local fullscreenWidget

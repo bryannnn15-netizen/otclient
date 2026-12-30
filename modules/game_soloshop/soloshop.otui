@@ -1,0 +1,1369 @@
+MarketRow < UIWidget
+  height: 40
+  focusable: true
+  phantom: false
+  background-color: alpha
+  $focus:
+    background-color: #ffffff30
+  Item
+    id: item
+    size: 32 32
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+    phantom: true
+    virtual: true
+  UICreature
+    id: outfit
+    size: 48 48
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: -6
+    phantom: true
+    visible: false
+  Label
+    id: text
+    anchors.left: item.right
+    anchors.right: action.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    height: 34
+    text-wrap: false
+    text-auto-resize: false
+    phantom: true
+    color: #d0d0d0
+  Button
+    id: action
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+    width: 60
+    visible: false
+
+TextRow < Label
+  height: 16
+  focusable: true
+  phantom: false
+  color: #d0d0d0
+  background-color: alpha
+  $focus:
+    background-color: #ffffff30
+    color: #ffffff
+
+CatButton < Button
+  height: 22
+  color: #d0d0d0
+  image-color: #ffffff
+  $on:
+    color: #ffd700
+    image-color: #ffd700
+
+TabButton < Button
+  width: 66
+  height: 22
+
+// Bestiary battle-list style (line with two monster cards)
+BestiaryBattleLine < UIWidget
+  height: 40
+  margin-bottom: 3
+  phantom: false
+
+BestiaryBattleCard < UIWidget
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  background-color: #00000033
+  focusable: true
+
+  $hover:
+    background-color: #ffffff12
+
+  $focus:
+    background-color: #ffffff30
+
+  UIWidget
+    id: frame
+    size: 32 32
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 3
+    image-source: /images/ui/panel_flat
+    image-border: 1
+    background-color: #00000055
+    clipping: true
+    phantom: true
+
+    UICreature
+      id: creature
+      anchors.fill: parent
+      old-scaling: true
+      margin: 1
+      phantom: true
+
+  Label
+    id: name
+    anchors.left: frame.right
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-left: 6
+    margin-right: 92
+    margin-top: 4
+    height: 14
+    text-align: left
+    color: #e8e8e8
+    phantom: true
+
+  Label
+    id: count
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-right: 6
+    margin-top: 4
+    width: 86
+    height: 14
+    text-align: right
+    color: #c8c8c8
+    phantom: true
+
+  UIWidget
+    id: track
+    anchors.left: frame.right
+    anchors.right: parent.right
+    anchors.top: name.bottom
+    margin-left: 6
+    margin-right: 6
+    margin-top: 4
+    height: 7
+    background-color: #141414
+    border-width: 1
+    border-color: #000000
+    phantom: true
+
+    UIWidget
+      id: fill
+      anchors.left: parent.left
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      margin: 1
+      width: 0
+      background-color: #44e044
+      phantom: true
+
+BestiaryCard < UIWidget
+  size: 176 186
+  background-color: #363636
+  border-width: 1
+  border-color: #1c1c1c
+  phantom: false
+  focusable: false
+  $hover:
+    background-color: #454545
+    border-color: #9a9a9a
+
+  UIWidget
+    id: cardHeader
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 1
+    margin-left: 1
+    margin-right: 1
+    height: 22
+    background-color: #242424
+    border-width-bottom: 1
+    border-color: #1a1a1a
+    phantom: true
+
+  Label
+    id: cardTitle
+    anchors.fill: cardHeader
+    text-align: center
+    color: #c8c8c8
+    phantom: true
+
+  UIWidget
+    id: cardIcon
+    size: 80 80
+    anchors.top: cardHeader.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 12
+    phantom: true
+
+  Label
+    id: cardTotal
+    anchors.top: cardIcon.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 9
+    text-align: center
+    color: #c0c0c0
+    text: Total: -
+    phantom: true
+
+  Label
+    id: cardKnown
+    anchors.top: cardTotal.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 1
+    text-align: center
+    color: #c0c0c0
+    text: Known: -
+    phantom: true
+
+  Label
+    id: cardDone
+    anchors.top: cardKnown.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 3
+    text-align: center
+    color: #ffd700
+    text: Done: -
+    phantom: true
+
+HouseCard < UIWidget
+  height: 62
+  margin-bottom: 5
+  background-color: #2c2c2c
+  border-width: 1
+  border-color: #141414
+  focusable: false
+  phantom: false
+  $hover:
+    background-color: #343434
+
+  UIWidget
+    id: cardHeader
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 1
+    height: 18
+    background-color: #242424
+    phantom: true
+
+  Label
+    id: cardName
+    anchors.fill: cardHeader
+    text-align: center
+    color: #e0e0e0
+    phantom: true
+
+  Label
+    id: cardInfo
+    anchors.top: cardHeader.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    margin-left: 8
+    margin-right: 8
+    height: 15
+    color: #c8c8c8
+    phantom: true
+
+  Label
+    id: cardStatus
+    anchors.top: cardInfo.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    margin-left: 8
+    margin-right: 8
+    height: 15
+    color: #44e044
+    phantom: true
+
+MainWindow
+  id: marketWindow
+  !text: tr('Store, Market & More')
+  size: 700 470
+  visible: false
+  @onEscape: modules.game_soloshop.hide()
+
+  TabButton
+    id: storeTab
+    text: Store
+    width: 62
+    anchors.top: parent.top
+    anchors.left: parent.left
+    @onClick: modules.game_soloshop.showTab('store')
+
+  TabButton
+    id: marketTab
+    text: Market
+    anchors.top: parent.top
+    anchors.left: storeTab.right
+    margin-left: 4
+    @onClick: modules.game_soloshop.showTab('market')
+
+  TabButton
+    id: housesTab
+    text: Houses
+    anchors.top: parent.top
+    anchors.left: marketTab.right
+    margin-left: 4
+    @onClick: modules.game_soloshop.showTab('houses')
+
+  TabButton
+    id: bestiaryTab
+    text: Bestiary
+    width: 78
+    anchors.top: parent.top
+    anchors.left: housesTab.right
+    margin-left: 4
+    @onClick: modules.game_soloshop.showTab('bestiary')
+
+  TabButton
+    id: bankTab
+    text: Bank
+    width: 58
+    anchors.top: parent.top
+    anchors.left: bestiaryTab.right
+    margin-left: 4
+    @onClick: modules.game_soloshop.showTab('bank')
+
+  Button
+    id: buyCoinsBtn
+    width: 94
+    height: 22
+    color: #f5f8fc
+    image-source: /images/ui/button-blue-qt
+    image-clip: 0 0 98 40
+    image-border: 10
+    anchors.top: parent.top
+    anchors.right: parent.right
+    @onClick: modules.game_soloshop.buyCoins()
+    $hover !disabled:
+      image-clip: 0 0 98 40
+      image-color: #d8ecff
+    $pressed:
+      image-clip: 0 40 98 40
+      image-color: #ffffff
+    $on:
+      image-clip: 0 40 98 40
+    $checked:
+      image-clip: 0 40 98 40
+
+    UIWidget
+      id: buyCoinsIcon
+      size: 16 16
+      image-source: /modules/game_soloshop/solocoin_icon
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 5
+      phantom: true
+
+    Label
+      id: buyCoinsLabel
+      font: cipsoftFont
+      text: Buy Coins
+      color: #f5f8fc
+      anchors.left: buyCoinsIcon.right
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 2
+      margin-right: 5
+      margin-top: 1
+      text-align: center
+      phantom: true
+
+  Label
+    id: balance
+    anchors.top: parent.top
+    anchors.right: buyCoinsBtn.left
+    anchors.left: bankTab.right
+    margin-top: 4
+    margin-right: 8
+    text-align: right
+    color: #ffd700
+    text: Bank: - gp  |  Solo Coins: -
+
+  Panel
+    id: storePanel
+    anchors.top: storeTab.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: status.top
+    margin-top: 6
+    margin-bottom: 4
+
+    Label
+      id: storeInfo
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      text-wrap: true
+      text-auto-resize: true
+      text: Store items cost Solo Coins and are delivered to your Store Inbox. Scrolls and Solo Coin items can be sold on the Market; the Rune Maker Keg can not. Withdraw your balance as Solo Coin items below; double-click a Solo Coin item to add it back.
+
+    Panel
+      id: storeCats
+      anchors.top: storeInfo.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 6
+      height: 24
+
+      CatButton
+        id: cat_all
+        text: All
+        width: 60
+        anchors.top: parent.top
+        anchors.left: parent.left
+        @onClick: modules.game_soloshop.setStoreCat('all')
+
+      CatButton
+        id: cat_tools
+        text: Useful Tools
+        width: 120
+        anchors.top: parent.top
+        anchors.left: prev.right
+        margin-left: 4
+        @onClick: modules.game_soloshop.setStoreCat('tools')
+
+      CatButton
+        id: cat_premium
+        text: Premium Time
+        width: 125
+        anchors.top: parent.top
+        anchors.left: prev.right
+        margin-left: 4
+        @onClick: modules.game_soloshop.setStoreCat('premium')
+
+      CatButton
+        id: cat_outfits
+        text: Outfits
+        width: 100
+        anchors.top: parent.top
+        anchors.left: prev.right
+        margin-left: 4
+        @onClick: modules.game_soloshop.setStoreCat('outfits')
+
+      CatButton
+        id: cat_other
+        text: Other
+        width: 90
+        anchors.top: parent.top
+        anchors.left: prev.right
+        margin-left: 4
+        @onClick: modules.game_soloshop.setStoreCat('other')
+
+
+    TextList
+      id: storeList
+      anchors.top: storeCats.bottom
+      anchors.left: parent.left
+      anchors.right: storeScroll.left
+      anchors.bottom: wAmount.top
+      margin-top: 6
+      margin-bottom: 6
+      vertical-scrollbar: storeScroll
+
+    VerticalScrollBar
+      id: storeScroll
+      anchors.top: storeCats.bottom
+      margin-top: 6
+      anchors.bottom: wAmount.top
+      margin-bottom: 6
+      anchors.right: parent.right
+      step: 40
+      pixels-scroll: true
+
+    Label
+      id: wLabel
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin-bottom: 6
+      text: Withdraw Solo Coins:
+
+    TextEdit
+      id: wAmount
+      anchors.left: wLabel.right
+      anchors.bottom: parent.bottom
+      margin-left: 6
+      width: 100
+      text: 1
+
+    Button
+      id: wButton
+      text: Withdraw
+      anchors.left: wAmount.right
+      anchors.bottom: parent.bottom
+      margin-left: 6
+      width: 80
+      @onClick: modules.game_soloshop.withdrawCoins()
+
+  Panel
+    id: marketPanel
+    anchors.top: storeTab.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: status.top
+    margin-top: 6
+    margin-bottom: 4
+    visible: false
+
+    TabButton
+      id: browseTab
+      text: Browse
+      anchors.top: parent.top
+      anchors.left: parent.left
+      @onClick: modules.game_soloshop.showSub('browse')
+
+    TabButton
+      id: myTab
+      text: My Offers
+      anchors.top: parent.top
+      anchors.left: browseTab.right
+      margin-left: 4
+      @onClick: modules.game_soloshop.showSub('my')
+
+    TabButton
+      id: historyTab
+      text: History
+      anchors.top: parent.top
+      anchors.left: myTab.right
+      margin-left: 4
+      @onClick: modules.game_soloshop.showSub('history')
+
+    Label
+      id: feeInfo
+      anchors.top: parent.top
+      anchors.left: historyTab.right
+      anchors.right: parent.right
+      margin-top: 4
+      text-align: right
+      color: #a0a0a0
+      text: Fee 1% (min 20 gp, max 1kk) from bank - offers last 30 days
+
+    Panel
+      id: browsePanel
+      anchors.top: browseTab.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: bankPanel.top
+      margin-bottom: 4
+      margin-top: 6
+
+      TextEdit
+        id: searchEdit
+        anchors.top: parent.top
+        anchors.left: parent.left
+        width: 130
+        @onEnter: modules.game_soloshop.search()
+        @onTextChange: modules.game_soloshop.searchChanged()
+
+      Button
+        id: searchButton
+        text: Search
+        anchors.top: parent.top
+        anchors.left: searchEdit.right
+        margin-left: 2
+        width: 50
+        @onClick: modules.game_soloshop.search()
+
+      Button
+        id: offersButton
+        text: All offers
+        anchors.top: searchEdit.bottom
+        anchors.left: parent.left
+        anchors.right: searchButton.right
+        margin-top: 2
+        @onClick: modules.game_soloshop.listItems()
+
+      TextList
+        id: itemList
+        anchors.top: offersButton.bottom
+        anchors.left: parent.left
+        anchors.right: searchButton.right
+        anchors.bottom: parent.bottom
+        margin-top: 4
+        margin-right: 12
+        vertical-scrollbar: itemScroll
+
+      VerticalScrollBar
+        id: itemScroll
+        anchors.top: itemList.top
+        anchors.bottom: itemList.bottom
+        anchors.left: itemList.right
+        step: 36
+        pixels-scroll: true
+
+      Item
+        id: selItem
+        anchors.top: parent.top
+        anchors.left: itemScroll.right
+        margin-left: 8
+        size: 32 32
+        virtual: true
+
+      Label
+        id: selName
+        anchors.top: parent.top
+        anchors.left: selItem.right
+        anchors.right: pickButton.left
+        margin-left: 6
+        margin-top: 2
+        color: #ffffff
+        text: Select an item
+
+      Button
+        id: pickButton
+        text: Select item...
+        anchors.top: parent.top
+        anchors.right: parent.right
+        width: 100
+        @onClick: modules.game_soloshop.pickOwned()
+
+      Label
+        id: selOwn
+        anchors.top: selName.bottom
+        anchors.left: selItem.right
+        anchors.right: parent.right
+        margin-left: 6
+        color: #a0a0a0
+        text: You have: -
+
+      Label
+        id: sellTitle
+        anchors.top: selItem.bottom
+        anchors.left: selItem.left
+        margin-top: 4
+        text: Sell offers (you buy)
+        color: #80ff80
+
+      TextList
+        id: sellList
+        anchors.top: sellTitle.bottom
+        anchors.left: selItem.left
+        anchors.right: parent.right
+        height: 84
+        margin-top: 2
+
+      Label
+        id: buyTitle
+        anchors.top: sellList.bottom
+        anchors.left: selItem.left
+        margin-top: 4
+        text: Buy offers (you sell)
+        color: #ff9080
+
+      TextList
+        id: buyList
+        anchors.top: buyTitle.bottom
+        anchors.left: selItem.left
+        anchors.right: parent.right
+        height: 84
+        margin-top: 2
+
+      Label
+        id: amountLabel
+        anchors.top: buyList.bottom
+        anchors.left: selItem.left
+        margin-top: 8
+        width: 50
+        text: Amount
+
+      TextEdit
+        id: amountEdit
+        anchors.top: buyList.bottom
+        anchors.left: amountLabel.right
+        margin-top: 6
+        width: 60
+        text: 1
+        @onTextChange: modules.game_soloshop.updateFee()
+
+      Label
+        id: priceLabel
+        anchors.top: buyList.bottom
+        anchors.left: amountEdit.right
+        margin-top: 8
+        margin-left: 8
+        width: 70
+        text: Piece price
+
+      TextEdit
+        id: priceEdit
+        anchors.top: buyList.bottom
+        anchors.left: priceLabel.right
+        margin-top: 6
+        width: 80
+        text: 1
+        @onTextChange: modules.game_soloshop.updateFee()
+
+      Button
+        id: acceptButton
+        text: Accept selected
+        anchors.top: buyList.bottom
+        anchors.right: parent.right
+        margin-top: 6
+        width: 110
+        @onClick: modules.game_soloshop.acceptSelected()
+
+      Label
+        id: feeLabel
+        anchors.top: amountEdit.bottom
+        anchors.left: selItem.left
+        anchors.right: parent.right
+        margin-top: 6
+        color: #ffd700
+        text: Total: 1 gp  |  Fee: 20 gp
+
+      Button
+        id: sellButton
+        text: Create Sell Offer
+        anchors.top: feeLabel.bottom
+        anchors.left: selItem.left
+        margin-top: 4
+        width: 130
+        @onClick: modules.game_soloshop.createOffer('sell')
+
+      Button
+        id: buyButton
+        text: Create Buy Offer
+        anchors.top: feeLabel.bottom
+        anchors.left: sellButton.right
+        margin-top: 4
+        margin-left: 6
+        width: 130
+        @onClick: modules.game_soloshop.createOffer('buy')
+
+      Panel
+        id: sellDrop
+        anchors.top: feeLabel.bottom
+        anchors.left: buyButton.right
+        anchors.right: parent.right
+        anchors.bottom: buyButton.bottom
+        margin-top: 4
+        margin-left: 8
+        border-width: 1
+        border-color: #808080
+        background-color: #ffffff10
+
+        Label
+          id: sellDropLabel
+          anchors.fill: parent
+          text-align: center
+          color: #c0c0c0
+          phantom: true
+          text: Drag an item here to sell
+
+    Panel
+      id: myPanel
+      anchors.top: browseTab.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: bankPanel.top
+      margin-bottom: 4
+      margin-top: 6
+      visible: false
+
+      TextList
+        id: myList
+        anchors.fill: parent
+        margin-right: 12
+        vertical-scrollbar: myScroll
+
+      VerticalScrollBar
+        id: myScroll
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        step: 36
+        pixels-scroll: true
+
+    Panel
+      id: historyPanel
+      anchors.top: browseTab.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: bankPanel.top
+      margin-bottom: 4
+      margin-top: 6
+      visible: false
+
+      TextList
+        id: historyList
+        anchors.fill: parent
+        margin-right: 12
+        vertical-scrollbar: historyScroll
+
+      VerticalScrollBar
+        id: historyScroll
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        step: 16
+        pixels-scroll: true
+
+    Panel
+      id: bankPanel
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      height: 26
+      border-width: 1
+      border-color: #505050
+      background-color: #ffffff08
+
+      Label
+        id: bankInfo
+        anchors.left: parent.left
+        anchors.right: bankAmount.left
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 6
+        margin-right: 6
+        color: #ffd700
+        text: Bank: - gp  |  Carried coins: - gp
+
+      Button
+        id: bankWithdrawBtn
+        text: Withdraw
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-right: 4
+        width: 76
+        @onClick: modules.game_soloshop.bankWithdraw()
+
+      Button
+        id: bankDepositAllBtn
+        text: Deposit all
+        anchors.right: bankWithdrawBtn.left
+        anchors.verticalCenter: parent.verticalCenter
+        margin-right: 4
+        width: 80
+        @onClick: modules.game_soloshop.bankDepositAll()
+
+      Button
+        id: bankDepositBtn
+        text: Deposit
+        anchors.right: bankDepositAllBtn.left
+        anchors.verticalCenter: parent.verticalCenter
+        margin-right: 4
+        width: 70
+        @onClick: modules.game_soloshop.bankDeposit()
+
+      TextEdit
+        id: bankAmount
+        anchors.right: bankDepositBtn.left
+        anchors.verticalCenter: parent.verticalCenter
+        margin-right: 6
+        width: 90
+        text: 0
+  Panel
+    id: housesPanel
+    anchors.top: storeTab.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: status.top
+    margin-top: 6
+    margin-bottom: 4
+    visible: false
+
+    // ---- top filter bar: Town | Status | Sort by (search by name is on the row below, right) ----
+    ComboBox
+      id: hTown
+      anchors.top: parent.top
+      anchors.left: parent.left
+      width: 184
+      @onOptionChange: modules.game_soloshop.housesTownChanged()
+
+    ComboBox
+      id: hStatus
+      anchors.top: parent.top
+      anchors.left: hTown.right
+      margin-left: 8
+      width: 164
+      @onOptionChange: modules.game_soloshop.housesFilterChanged()
+
+    ComboBox
+      id: hSort
+      anchors.top: parent.top
+      anchors.left: hStatus.right
+      margin-left: 8
+      width: 164
+      @onOptionChange: modules.game_soloshop.housesFilterChanged()
+
+    Label
+      id: hCount
+      anchors.top: parent.top
+      anchors.left: hSort.right
+      anchors.right: parent.right
+      margin-left: 8
+      margin-top: 4
+      text-align: right
+      color: #a0a0a0
+      text: ''
+
+    // hidden legacy widgets (kept so the existing search / paging code keeps working)
+    TextEdit
+      id: hSearch
+      anchors.top: parent.top
+      anchors.left: parent.left
+      width: 10
+      visible: false
+      @onTextChange: modules.game_soloshop.housesSearchChanged()
+
+    Button
+      id: hNext
+      text: >
+      anchors.top: parent.top
+      anchors.right: parent.right
+      width: 30
+      visible: false
+
+    Label
+      id: hPage
+      anchors.top: parent.top
+      anchors.right: hNext.left
+      width: 90
+      visible: false
+      text: 1 / 1
+
+    Button
+      id: hPrev
+      text: <
+      anchors.top: parent.top
+      anchors.right: hPage.left
+      width: 30
+      visible: false
+
+    TextEdit
+      id: hNameSearch
+      anchors.top: hTown.bottom
+      anchors.right: parent.right
+      margin-top: 3
+      size: 190 20
+      placeholder: Search house...
+      @onTextChange: modules.game_soloshop.housesNameSearchChanged()
+
+    Label
+      id: hYour
+      anchors.verticalCenter: hNameSearch.verticalCenter
+      anchors.left: parent.left
+      anchors.right: hNameSearch.left
+      margin-right: 8
+      height: 14
+      color: #ffd700
+      text: -
+
+    // ---- left panel: house picture + details + bid ----
+    Panel
+      id: hLeft
+      anchors.top: hNameSearch.bottom
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin-top: 4
+      width: 240
+      background-color: #2f2f2f
+      border-width: 1
+      border-color: #1c1c1c
+
+      // house picture (same for every house) replaces the old minimap preview
+      UIWidget
+        id: hHousePic
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-top: 8
+        size: 226 128
+        image-source: /modules/game_soloshop/house_preview
+        image-smooth: true
+        border-width: 1
+        border-color: #111111
+        phantom: true
+
+      Label
+        id: hDetailTitle
+        anchors.top: hHousePic.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 6
+        margin-left: 8
+        margin-right: 8
+        height: 16
+        text-align: center
+        color: #ffffff
+        text: House Details
+
+      Label
+        id: hSel
+        anchors.top: hDetailTitle.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: hAmount.top
+        margin-top: 4
+        margin-left: 8
+        margin-right: 8
+        margin-bottom: 4
+        text-wrap: true
+        text-align: topLeft
+        clipping: true
+        color: #d0d0d0
+        text: Select a house to bid on it.
+
+      Label
+        id: hAmountLabel
+        anchors.left: parent.left
+        anchors.bottom: hRules.top
+        margin-left: 8
+        margin-bottom: 8
+        text: Your bid (gp):
+
+      TextEdit
+        id: hAmount
+        anchors.left: hAmountLabel.right
+        anchors.verticalCenter: hAmountLabel.verticalCenter
+        margin-left: 4
+        width: 70
+
+      Button
+        id: hBid
+        text: Bid
+        anchors.right: parent.right
+        anchors.verticalCenter: hAmountLabel.verticalCenter
+        margin-right: 8
+        width: 56
+        @onClick: modules.game_soloshop.housesBid()
+
+      Label
+        id: hRules
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-left: 8
+        margin-right: 8
+        margin-bottom: 4
+        height: 14
+        text-align: center
+        color: #a0a0a0
+        text: Premium only - 1 house/acct - 3h auction
+
+    // ---- right panel: scrollable house cards ----
+    TextList
+      id: hList
+      anchors.top: hNameSearch.bottom
+      anchors.left: hLeft.right
+      anchors.right: hScroll.left
+      anchors.bottom: parent.bottom
+      margin-top: 4
+      margin-left: 8
+      margin-right: 2
+      padding: 3
+      background-color: #3a3a3a
+      vertical-scrollbar: hScroll
+
+    VerticalScrollBar
+      id: hScroll
+      anchors.top: hNameSearch.bottom
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin-top: 4
+      step: 36
+      pixels-scroll: true
+
+  Panel
+    id: bestiaryPanel
+    anchors.top: storeTab.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: status.top
+    margin-top: 6
+    margin-bottom: 4
+    visible: false
+
+    Panel
+      id: bCats
+      anchors.fill: parent
+
+      Label
+        id: bCatsInfo
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+        text-align: center
+        color: #ffd700
+        text: Bestiary
+
+      BestiaryCard
+        id: bCard1
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: -196
+        margin-top: 6
+        @onClick: modules.game_soloshop.bestiaryOpenTier(1)
+
+        Label
+          id: cardTitle
+          text: 1 Star
+
+      BestiaryCard
+        id: bCard2
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 0
+        margin-top: 6
+        @onClick: modules.game_soloshop.bestiaryOpenTier(2)
+
+        Label
+          id: cardTitle
+          text: 2 Star
+
+      BestiaryCard
+        id: bCard3
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 196
+        margin-top: 6
+        @onClick: modules.game_soloshop.bestiaryOpenTier(3)
+
+        Label
+          id: cardTitle
+          text: 3 Star
+
+    Label
+      id: bCatsHint
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 10
+      text-align: center
+      color: #a0a0a0
+      text: Choose a star tier to see its creatures.   Known = at least 1 kill.
+
+    Panel
+      id: bTierView
+      anchors.fill: parent
+      visible: false
+
+      Button
+        id: bBack
+        text: << Back
+        width: 70
+        height: 22
+        anchors.top: parent.top
+        anchors.left: parent.left
+        @onClick: modules.game_soloshop.bestiaryBack()
+
+      Label
+        id: bTierTitle
+        anchors.left: bBack.right
+        anchors.verticalCenter: bBack.verticalCenter
+        margin-left: 10
+        color: #ffffff
+        text: 1 Star Bestiary
+
+      Label
+        id: bSearchLabel
+        text: Search:
+        anchors.verticalCenter: bBack.verticalCenter
+        anchors.left: bTierTitle.right
+        margin-left: 24
+
+      TextEdit
+        id: bSearch
+        anchors.top: parent.top
+        anchors.left: bSearchLabel.right
+        margin-left: 4
+        width: 170
+        @onTextChange: modules.game_soloshop.bestiarySearchChanged()
+
+      Label
+        id: bFilterLabel
+        text: Stars:
+        anchors.top: parent.top
+        anchors.left: bSearch.right
+        margin-left: 10
+        margin-top: 6
+        visible: false
+
+      ComboBox
+        id: bFilter
+        anchors.top: parent.top
+        anchors.left: bFilterLabel.right
+        margin-left: 4
+        width: 130
+        visible: false
+        @onOptionChange: modules.game_soloshop.bestiaryFilterChanged()
+
+      Label
+        id: bCount
+        anchors.verticalCenter: bBack.verticalCenter
+        anchors.right: parent.right
+        text-align: right
+        color: #a0a0a0
+        text: -
+
+      Label
+        id: bInfo
+        anchors.top: bBack.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 6
+        color: #ffd700
+        text: Bestiary
+
+      TextList
+        id: bList
+        anchors.top: bInfo.bottom
+        anchors.left: parent.left
+        anchors.right: bScroll.left
+        anchors.bottom: bSel.top
+        margin-top: 4
+        margin-bottom: 4
+        vertical-scrollbar: bScroll
+
+      VerticalScrollBar
+        id: bScroll
+        anchors.top: bInfo.bottom
+        anchors.bottom: bSel.top
+        anchors.right: parent.right
+        margin-top: 4
+        margin-bottom: 4
+        step: 36
+        pixels-scroll: true
+
+      Label
+        id: bSel
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-bottom: 4
+        height: 32
+        text-wrap: true
+        color: #ffffff
+        text: Select a monster to see its details.
+
+  Panel
+    id: bankTabPanel
+    anchors.top: storeTab.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: status.top
+    margin-top: 6
+    margin-bottom: 4
+    visible: false
+
+    Label
+      id: bankTabTitle
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 14
+      font: verdana-11px-rounded
+      color: #ffd700
+      text: Bank
+
+    Label
+      id: bankTabBalance
+      anchors.top: bankTabTitle.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      text-align: center
+      margin-top: 12
+      font: verdana-11px-rounded
+      color: #ffd700
+      text: Bank balance: - gp
+
+    Label
+      id: bankTabCarried
+      anchors.top: bankTabBalance.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      text-align: center
+      margin-top: 4
+      color: #d0d0d0
+      text: Carried coins: - gp
+
+    Panel
+      id: bankTabBox
+      anchors.top: bankTabCarried.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 16
+      size: 460 120
+      border-width: 1
+      border-color: #505050
+      background-color: #ffffff08
+
+      Label
+        id: bankTabAmountLabel
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 20
+        margin-left: 20
+        color: #d0d0d0
+        text: Amount (gp):
+
+      TextEdit
+        id: bankTabAmount
+        anchors.verticalCenter: bankTabAmountLabel.verticalCenter
+        anchors.left: bankTabAmountLabel.right
+        margin-left: 8
+        width: 140
+        text: 0
+
+      Button
+        id: bankTabDepositBtn
+        text: Deposit
+        anchors.top: bankTabAmountLabel.bottom
+        anchors.left: parent.left
+        margin-top: 22
+        margin-left: 20
+        width: 120
+        @onClick: modules.game_soloshop.bankTabDeposit()
+
+      Button
+        id: bankTabDepositAllBtn
+        text: Deposit all
+        anchors.top: bankTabDepositBtn.top
+        anchors.left: bankTabDepositBtn.right
+        margin-left: 10
+        width: 120
+        @onClick: modules.game_soloshop.bankDepositAll()
+
+      Button
+        id: bankTabWithdrawBtn
+        text: Withdraw
+        anchors.top: bankTabDepositBtn.top
+        anchors.left: bankTabDepositAllBtn.right
+        margin-left: 10
+        width: 120
+        @onClick: modules.game_soloshop.bankTabWithdraw()
+
+    Label
+      id: bankTabHelp
+      anchors.top: bankTabBox.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 14
+      text-align: center
+      text-wrap: true
+      text-auto-resize: true
+      color: #a0a0a0
+      text: Deposit moves carried gold, platinum and crystal coins into your bank. Deposit all stores every coin you carry. Withdraw gives you bank gold back as coins in your backpacks. Market purchases and house bids use your bank first, then carried coins.
+
+  Label
+    id: status
+    anchors.left: parent.left
+    anchors.right: closeButton.left
+    anchors.bottom: parent.bottom
+    margin-bottom: 4
+    text-wrap: true
+    color: #ffffff
+    text: Welcome to the Store, Market & More.
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    width: 70
+    @onClick: modules.game_soloshop.hide()
+
+
+
+
+
+
+
+
+
