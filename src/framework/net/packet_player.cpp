@@ -25,6 +25,10 @@
 #include "framework/core/clock.h"
 #include "framework/core/eventdispatcher.h"
 
+#include <algorithm>
+#include <cmath>
+#include <limits>
+
 PacketPlayer::~PacketPlayer()
 {
     if (m_event)
@@ -62,10 +66,77 @@ PacketPlayer::PacketPlayer(const std::string_view& file)
 void PacketPlayer::start(std::function<void(std::shared_ptr<std::vector<uint8_t>>)> recvCallback,
                          std::function<void(std::error_code)> disconnectCallback)
 {
-    m_start = g_clock.millis();
+    m_lastClock = g_clock.millis();
+    m_playTime = 0;
+    m_speed = 1.0;
+    m_paused = false;
     m_recvCallback = recvCallback;
     m_disconnectCallback = disconnectCallback;
-    m_event = g_dispatcher.scheduleEvent(std::bind(&PacketPlayer::process, this), 50);
+    scheduleProcess(50);
+}
+
+void PacketPlayer::advanceClock()
+{
+    const ticks_t now = g_clock.millis();
+    if (!m_paused && now > m_lastClock)
+        m_playTime += static_cast<double>(now - m_lastClock) * m_speed;
+    m_lastClock = now;
+}
+
+void PacketPlayer::scheduleProcess(int delay)
+{
+    if (m_event)
+        m_event->cancel();
+    m_event = g_dispatcher.scheduleEvent(std::bind(&PacketPlayer::process, this), std::max(delay, 1));
+}
+
+int PacketPlayer::delayUntilNextPacket() const
+{
+    if (m_input.empty())
+        return 0;
+
+    const double remainingRecorded = static_cast<double>(m_input.front().first) - m_playTime;
+    if (remainingRecorded <= 0.0)
+        return 0;
+
+    const double wallDelay = remainingRecorded / m_speed;
+    if (wallDelay < 1.0)
+        return 0;
+    if (wallDelay >= static_cast<double>(std::numeric_limits<int>::max()))
+        return std::numeric_limits<int>::max();
+    return static_cast<int>(std::ceil(wallDelay));
+}
+
+void PacketPlayer::setPaused(const bool paused)
+{
+    if (paused == m_paused)
+        return;
+
+    advanceClock();
+    m_paused = paused;
+    if (m_paused) {
+        if (m_event)
+            m_event->cancel();
+        m_event = nullptr;
+        return;
+    }
+
+    if (m_recvCallback && !m_input.empty())
+        scheduleProcess(1);
+}
+
+void PacketPlayer::setSpeed(double speed)
+{
+    if (!(speed > 0.0) || !std::isfinite(speed))
+        speed = 1.0;
+    speed = std::clamp(speed, 1.0, 4.0);
+    if (speed == m_speed)
+        return;
+
+    advanceClock();
+    m_speed = speed;
+    if (!m_paused && m_recvCallback && !m_input.empty())
+        scheduleProcess(1);
 }
 
 void PacketPlayer::stop()
@@ -85,20 +156,32 @@ void PacketPlayer::onOutputPacket(const OutputMessagePtr& packet)
 
 void PacketPlayer::process()
 {
-    ticks_t nextPacket = 1;
+    m_event = nullptr;
+    if (m_paused)
+        return;
+
+    advanceClock();
+
     while (!m_input.empty()) {
-        auto& packet = m_input.front();
-        nextPacket = (packet.first + m_start) - g_clock.millis();
-        if (nextPacket > 1)
+        if (delayUntilNextPacket() > 0)
             break;
-        m_recvCallback(packet.second);
+
+        auto packet = m_input.front().second;
         m_input.pop_front();
+        m_recvCallback(packet);
+        if (m_paused || !m_recvCallback)
+            return;
     }
 
-    if (!m_input.empty() && nextPacket > 1) {
-        m_event = g_dispatcher.scheduleEvent(std::bind(&PacketPlayer::process, this), nextPacket);
-    } else {
-        m_disconnectCallback(asio::error::eof);
-        stop();
+    if (m_paused)
+        return;
+
+    if (!m_input.empty()) {
+        scheduleProcess(delayUntilNextPacket());
+        return;
     }
+
+    if (m_disconnectCallback)
+        m_disconnectCallback(asio::error::eof);
+    stop();
 }

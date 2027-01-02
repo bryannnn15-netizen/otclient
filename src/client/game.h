@@ -164,6 +164,10 @@ public:
     // login related
     void loginWorld(std::string_view account, std::string_view password, std::string_view worldName, std::string_view worldHost, int worldPort, std::string_view characterName, std::string_view authenticatorToken, std::string_view sessionKey, const std::string_view& recordTo);
     void playRecord(const std::string_view& file);
+    void setRecordPaused(bool paused);
+    bool isRecordPaused();
+    void setRecordSpeed(double speed);
+    double getRecordSpeed();
     void cancelLogin();
     void forceLogout();
     void safeLogout();

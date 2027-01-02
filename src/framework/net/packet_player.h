@@ -37,10 +37,21 @@ public:
 
     void onOutputPacket(const OutputMessagePtr& packet);
 
+    void setPaused(bool paused);
+    bool isPaused() const { return m_paused; }
+    void setSpeed(double speed);
+    double getSpeed() const { return m_speed; }
+
 private:
     void process();
+    void advanceClock();
+    void scheduleProcess(int delay);
+    int delayUntilNextPacket() const;
 
-    ticks_t m_start;
+    ticks_t m_lastClock{ 0 };
+    double m_playTime{ 0 };
+    double m_speed{ 1.0 };
+    bool m_paused{ false };
     ScheduledEventPtr m_event;
     std::deque<std::pair<ticks_t, std::shared_ptr<std::vector<uint8_t>>>> m_input;
     std::deque<std::pair<ticks_t, std::shared_ptr<std::vector<uint8_t>>>> m_output;
