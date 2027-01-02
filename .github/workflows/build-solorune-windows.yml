@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - cursor/lightmaps-windows-opengl-5754
+      - cursor/record-pause-speed-cfc8
   workflow_dispatch:
 
 permissions:

@@ -504,4 +504,26 @@ void Protocol::playRecord(PacketPlayerPtr player)
 
 void Protocol::setRecorder(PacketRecorderPtr recorder) { m_recorder = recorder; }
 
+void Protocol::setRecordPaused(const bool paused)
+{
+    if (m_player)
+        m_player->setPaused(paused);
+}
+
+bool Protocol::isRecordPaused() const
+{
+    return m_player && m_player->isPaused();
+}
+
+void Protocol::setRecordSpeed(const double speed)
+{
+    if (m_player)
+        m_player->setSpeed(speed);
+}
+
+double Protocol::getRecordSpeed() const
+{
+    return m_player ? m_player->getSpeed() : 1.0;
+}
+
 ticks_t Protocol::getElapsedTicksSinceLastRead() const { return m_connection ? m_connection->getElapsedTicksSinceLastRead() : -1; }

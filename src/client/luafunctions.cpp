@@ -262,6 +262,10 @@ void Client::registerLuaFunctions()
     g_lua.registerSingletonClass("g_game");
     g_lua.bindSingletonFunction("g_game", "loginWorld", &Game::loginWorld, &g_game);
     g_lua.bindSingletonFunction("g_game", "playRecord", &Game::playRecord, &g_game);
+    g_lua.bindSingletonFunction("g_game", "setRecordPaused", &Game::setRecordPaused, &g_game);
+    g_lua.bindSingletonFunction("g_game", "isRecordPaused", &Game::isRecordPaused, &g_game);
+    g_lua.bindSingletonFunction("g_game", "setRecordSpeed", &Game::setRecordSpeed, &g_game);
+    g_lua.bindSingletonFunction("g_game", "getRecordSpeed", &Game::getRecordSpeed, &g_game);
     g_lua.bindSingletonFunction("g_game", "cancelLogin", &Game::cancelLogin, &g_game);
     g_lua.bindSingletonFunction("g_game", "forceLogout", &Game::forceLogout, &g_game);
     g_lua.bindSingletonFunction("g_game", "safeLogout", &Game::safeLogout, &g_game);

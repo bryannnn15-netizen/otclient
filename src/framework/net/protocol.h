@@ -48,6 +48,11 @@ public:
 
     void setRecorder(PacketRecorderPtr recorder);
     void playRecord(PacketPlayerPtr player);
+    bool isPlayingRecord() const { return static_cast<bool>(m_player); }
+    void setRecordPaused(bool paused);
+    bool isRecordPaused() const;
+    void setRecordSpeed(double speed);
+    double getRecordSpeed() const;
 
     bool isConnected();
     bool isConnecting();

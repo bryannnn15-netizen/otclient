@@ -255,11 +255,16 @@ void Game::processPlayerModes(const Otc::FightModes fightMode, const Otc::ChaseM
 void Game::processPing()
 {
     g_lua.callGlobalField("g_game", "onPing");
+    if (m_protocolGame && m_protocolGame->isPlayingRecord())
+        return;
     m_protocolGame->sendPingBack();
 }
 
 void Game::processPingBack()
 {
+    if (m_protocolGame && m_protocolGame->isPlayingRecord())
+        return;
+
     ++m_pingReceived;
 
     if (m_pingReceived == m_pingSent) {
@@ -647,6 +652,28 @@ void Game::playRecord(const std::string_view& file)
     m_protocolGame->playRecord(packetPlayer);
     m_characterName = "Player";
     m_worldName = "Record";
+}
+
+void Game::setRecordPaused(const bool paused)
+{
+    if (m_protocolGame)
+        m_protocolGame->setRecordPaused(paused);
+}
+
+bool Game::isRecordPaused()
+{
+    return m_protocolGame && m_protocolGame->isRecordPaused();
+}
+
+void Game::setRecordSpeed(const double speed)
+{
+    if (m_protocolGame)
+        m_protocolGame->setRecordSpeed(speed);
+}
+
+double Game::getRecordSpeed()
+{
+    return m_protocolGame ? m_protocolGame->getRecordSpeed() : 1.0;
 }
 
 void Game::cancelLogin()
